@@ -539,6 +539,72 @@
         </div>
       </div>
 
+      <!-- 1.5 本機 Gemini API 金鑰設定卡（解決 GitHub Pages 靜態網頁連線權限，僅存於本機瀏覽器） -->
+      <div id="menuApiKeyCard" class="storybook-card p-3.5 sm:p-4 bg-amber-50/90 border-2 border-amber-300 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🔑</span>
+            <span id="menuApiKeyStatusTitle" class="text-xs sm:text-sm font-bold text-amber-950">
+              AI 辨識金鑰設定（尚未設定，請貼入免費 Google AI Studio 金鑰）
+            </span>
+          </div>
+          <button
+            id="menuApiKeyToggleBtn"
+            type="button"
+            onclick="toggleMenuApiKeyPanel()"
+            class="px-2.5 py-1 rounded-lg bg-white border border-woodBorder text-[11px] font-bold text-ink hover:bg-parchment transition"
+          >
+            收合 ▴
+          </button>
+        </div>
+
+        <div id="menuApiKeyBody" class="space-y-2">
+          <p class="text-[11px] sm:text-xs text-inkMuted leading-relaxed">
+            🔒 金鑰<strong>只會儲存在您自己手機／電腦的瀏覽器（localStorage）</strong>，絕不會上傳至 GitHub！可至
+            <a
+              href="https://aistudio.google.com/apikey"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-maple font-bold underline"
+            >Google AI Studio（點此免費申請）</a>
+            取得 <code class="px-1 py-0.5 rounded bg-white border border-woodBorder font-mono text-[11px]">AIza...</code> 開頭的金鑰貼上即可（設定一次永久有效）。
+          </p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              id="menuGeminiApiKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="貼上您的 Google Gemini API Key（AIzaSy...）"
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-woodBorder text-xs sm:text-sm font-mono text-ink focus:outline-none focus:border-maple"
+            />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="toggleMenuApiKeyVisibility()"
+                class="px-3 py-2 rounded-xl bg-white hover:bg-parchment border border-woodBorder text-xs font-bold text-inkMuted transition"
+              >
+                👁️ 顯示
+              </button>
+              <button
+                type="button"
+                onclick="saveMenuGeminiApiKey()"
+                class="px-4 py-2 rounded-xl bg-maple hover:bg-mapleDark text-white text-xs sm:text-sm font-bold active:scale-95 transition shadow-sm"
+              >
+                💾 儲存金鑰
+              </button>
+              <button
+                id="menuClearApiKeyBtn"
+                type="button"
+                onclick="clearMenuGeminiApiKey()"
+                class="hidden px-3 py-2 rounded-xl bg-white hover:bg-red-50 border border-woodBorder text-xs font-bold text-maple transition"
+              >
+                清除
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 2. 菜單圖片上傳、解析度模式切換與多頁預覽卡片 -->
       <div class="storybook-card p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -5918,6 +5984,8 @@ function renderTop3CreditCards(rawKeyword) {
     /* ==========================================================================
        六之三、「🍱 菜單翻譯」多頁 AI 視覺辨識、日文語音朗讀與點餐對話引擎
        ========================================================================== */
+    const MENU_GEMINI_KEY_STORAGE = 'kyushu_2026_gemini_api_key';
+
     let menuTranslatorState = {
       pages: [],                  // [{ id, rawFile, dataUrl, base64, mimeType, bytes }]
       qualityMode: 'compressed',  // 'compressed'（智慧壓縮）或 'original'（原圖無壓縮）
@@ -5929,6 +5997,100 @@ function renderTop3CreditCards(rawKeyword) {
       ttsAudioCache: {},          // { [text]: audioObjectUrl }
       currentAudio: null
     };
+
+    // 讀取儲存在本機瀏覽器的 Gemini API Key
+    function getMenuGeminiApiKey() {
+      try {
+        return (localStorage.getItem(MENU_GEMINI_KEY_STORAGE) || '').trim();
+      } catch (_e) {
+        return '';
+      }
+    }
+
+    // 同步更新金鑰卡片的顯示／收合狀態
+    function syncMenuApiKeyUI() {
+      const key = getMenuGeminiApiKey();
+      const card = document.getElementById('menuApiKeyCard');
+      const title = document.getElementById('menuApiKeyStatusTitle');
+      const body = document.getElementById('menuApiKeyBody');
+      const toggleBtn = document.getElementById('menuApiKeyToggleBtn');
+      const clearBtn = document.getElementById('menuClearApiKeyBtn');
+      const input = document.getElementById('menuGeminiApiKeyInput');
+
+      if (!card || !title || !body) return;
+
+      if (key) {
+        card.className = 'storybook-card p-3 sm:p-3.5 bg-mossLight/60 border border-moss/40 space-y-2';
+        const masked = key.length > 10 ? `${key.slice(0, 6)}••••${key.slice(-4)}` : '已儲存';
+        title.textContent = `✅ 已設定本機 Gemini API 金鑰（${masked}）`;
+        title.className = 'text-xs sm:text-sm font-bold text-moss';
+        body.classList.add('hidden');
+        if (toggleBtn) toggleBtn.textContent = '修改金鑰 ▾';
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (input && !input.value) input.value = key;
+      } else {
+        card.className = 'storybook-card p-3.5 sm:p-4 bg-amber-50/90 border-2 border-amber-300 space-y-2.5';
+        title.textContent = '🔑 AI 辨識金鑰設定（尚未設定，請貼入免費 Google AI Studio 金鑰）';
+        title.className = 'text-xs sm:text-sm font-bold text-amber-950';
+        body.classList.remove('hidden');
+        if (toggleBtn) toggleBtn.textContent = '收合 ▴';
+        if (clearBtn) clearBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleMenuApiKeyPanel(forceOpen) {
+      const body = document.getElementById('menuApiKeyBody');
+      const toggleBtn = document.getElementById('menuApiKeyToggleBtn');
+      if (!body) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
+      if (shouldOpen) {
+        body.classList.remove('hidden');
+        if (toggleBtn) toggleBtn.textContent = '收合 ▴';
+      } else {
+        body.classList.add('hidden');
+        if (toggleBtn) toggleBtn.textContent = getMenuGeminiApiKey() ? '修改金鑰 ▾' : '展開設定 ▾';
+      }
+    }
+
+    function toggleMenuApiKeyVisibility() {
+      const input = document.getElementById('menuGeminiApiKeyInput');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    async function saveMenuGeminiApiKey() {
+      const input = document.getElementById('menuGeminiApiKeyInput');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val || !val.startsWith('AIza')) {
+        showMenuError('請輸入正確的 Google Gemini API Key（通常以 AIza 開頭，可從上方 Google AI Studio 連結免費取得）。');
+        return;
+      }
+      try {
+        localStorage.setItem(MENU_GEMINI_KEY_STORAGE, val);
+      } catch (_e) {}
+
+      const errorBox = document.getElementById('menuErrorBox');
+      if (errorBox) errorBox.classList.add('hidden');
+
+      syncMenuApiKeyUI();
+      showToast('✅ 金鑰已安全儲存於本機瀏覽器！');
+
+      // 如果剛剛已經上傳好菜單照片，儲存金鑰後立刻自動開始辨識！
+      if (menuTranslatorState.pages && menuTranslatorState.pages.length > 0) {
+        await analyzeMenuImagesWithGemini();
+      }
+    }
+
+    function clearMenuGeminiApiKey() {
+      try {
+        localStorage.removeItem(MENU_GEMINI_KEY_STORAGE);
+      } catch (_e) {}
+      const input = document.getElementById('menuGeminiApiKeyInput');
+      if (input) input.value = '';
+      syncMenuApiKeyUI();
+      showToast('已清除本機儲存的 API 金鑰');
+    }
 
     // 格式化檔案大小顯示
     function formatMenuBytes(bytes) {
@@ -6168,7 +6330,6 @@ function renderTop3CreditCards(rawKeyword) {
           menuTranslatorState.pages = preparedPages;
         }
 
-        // 清空 input 的 value，確保之後選同一張圖也能再次觸發 onchange
         event.target.value = '';
 
         updateMenuPagesPreviewUI();
@@ -6193,7 +6354,7 @@ function renderTop3CreditCards(rawKeyword) {
       await analyzeMenuImagesWithGemini();
     }
 
-    // 依目前畫質設定重新編碼並辨識全部已上傳頁面（切換壓縮/原圖後無需重選照片！）
+    // 依目前畫質設定重新編碼並辨識全部已上傳頁面
     async function retranslateCurrentMenu() {
       if (!menuTranslatorState.pages || menuTranslatorState.pages.length === 0) return;
 
@@ -6227,6 +6388,13 @@ function renderTop3CreditCards(rawKeyword) {
       const pages = menuTranslatorState.pages;
       if (!pages || pages.length === 0) return;
 
+      const apiKey = getMenuGeminiApiKey();
+      if (!apiKey) {
+        toggleMenuApiKeyPanel(true);
+        showMenuError('尚未設定 Gemini API 金鑰！請先在上方「🔑 AI 辨識金鑰設定」貼上免費的 Google AI Studio 金鑰並按「儲存金鑰」，儲存後系統會自動為您開始辨識這幾張菜單。');
+        return;
+      }
+
       const loadingBox = document.getElementById('menuLoadingBox');
       const loadingTitle = document.getElementById('menuLoadingTitle');
       const errorBox = document.getElementById('menuErrorBox');
@@ -6255,7 +6423,6 @@ function renderTop3CreditCards(rawKeyword) {
         '請勿遺漏任何一頁的品項，也不要憑空捏造菜單中不存在的料理。'
       ].join('\n');
 
-      // 依序組裝文字提示與每一頁菜單圖片
       const contentParts = [{ text: promptText }];
       pages.forEach((page, idx) => {
         contentParts.push({ text: `【第 ${idx + 1} 頁菜單圖片】` });
@@ -6304,8 +6471,7 @@ function renderTop3CreditCards(rawKeyword) {
         }
       };
 
-      const apiKey = '';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       try {
         const result = await fetchGeminiWithBackoff(apiUrl, payload);
@@ -6335,7 +6501,13 @@ function renderTop3CreditCards(rawKeyword) {
         if (resultSection) resultSection.classList.remove('hidden');
         showToast(`✅ 成功辨識共 ${pages.length} 頁、合計 ${items.length} 道料理！`);
       } catch (err) {
-        showMenuError(err.message || '菜單翻譯連線失敗，請稍後再試。');
+        const errMsg = err.message || '菜單翻譯連線失敗，請稍後再試。';
+        if (errMsg.includes('API key') || errMsg.includes('Permission denied')) {
+          toggleMenuApiKeyPanel(true);
+          showMenuError(`API 金鑰驗證失敗（${errMsg}）。請確認您貼上的 Google AI Studio 金鑰是否正確且未被停用。`);
+        } else {
+          showMenuError(errMsg);
+        }
       } finally {
         if (loadingBox) loadingBox.classList.add('hidden');
       }
@@ -6348,7 +6520,7 @@ function renderTop3CreditCards(rawKeyword) {
       if (errorBox) errorBox.classList.remove('hidden');
     }
 
-    // 渲染繁體中文菜單對照表（含編號、所屬頁碼、日文原名、料理說明、單品日文發音鈕與點餐份數調整）
+    // 渲染繁體中文菜單對照表
     function renderTranslatedMenuTable() {
       const tbody = document.getElementById('menuTranslatedTableBody');
       const countBadge = document.getElementById('menuItemCountBadge');
@@ -6448,7 +6620,6 @@ function renderTop3CreditCards(rawKeyword) {
         .join('');
     }
 
-    // 表格上的「＋ / －」份數調整
     function changeMenuDishQuantity(dishNum, delta) {
       const current = menuTranslatorState.quantities[dishNum] || 0;
       const next = Math.max(0, current + delta);
@@ -6462,7 +6633,6 @@ function renderTop3CreditCards(rawKeyword) {
       generateMenuOrderDialogue();
     }
 
-    // 將目前勾選的份數同步回文字輸入框（方便使用者查看或微調）
     function syncInputFromMenuQuantities() {
       const input = document.getElementById('menuOrderNumbersInput');
       if (!input) return;
@@ -6483,7 +6653,6 @@ function renderTop3CreditCards(rawKeyword) {
         .join('、');
     }
 
-    // 解析使用者手動輸入的料理編號（支援「1, 3, 5」、「1號2份、4號」、「1 1 3」等各種寫法）
     function applyMenuNumbersFromInput() {
       const input = document.getElementById('menuOrderNumbersInput');
       if (!input) return;
@@ -6497,12 +6666,10 @@ function renderTop3CreditCards(rawKeyword) {
       const maxNum = menuTranslatorState.items.length;
       const newQuantities = {};
 
-      // 依常見分隔符號切分（逗號、頓號、空白、和、跟、與、及）
       const tokens = raw.split(/[,，、\s和跟與及+＋]+/).filter(Boolean);
       let validCount = 0;
 
       tokens.forEach((token) => {
-        // 支援「1號2份」、「1*2」、「1x2」、「1×2」格式
         const multiMatch = token.match(/^#?(\d+)\s*(?:號|号)?\s*(?:[*xX×]\s*(\d+)|(\d+)\s*(?:份|個|碗|盤))$/);
         if (multiMatch) {
           const num = parseInt(multiMatch[1], 10);
@@ -6514,7 +6681,6 @@ function renderTop3CreditCards(rawKeyword) {
           return;
         }
 
-        // 一般單一編號（如「1」、「1號」）
         const singleMatch = token.match(/^#?(\d+)(?:號|号)?$/);
         if (singleMatch) {
           const num = parseInt(singleMatch[1], 10);
@@ -6536,7 +6702,6 @@ function renderTop3CreditCards(rawKeyword) {
       showToast('已整理好給店員看的日文點餐對話！');
     }
 
-    // 組合通順有禮貌的日文點餐對話語句與繁體中文對照
     function generateMenuOrderDialogue() {
       const card = document.getElementById('menuOrderDialogueCard');
       const jpTextEl = document.getElementById('menuJapaneseDialogueText');
@@ -6595,14 +6760,12 @@ function renderTop3CreditCards(rawKeyword) {
       copyTextToClipboard(menuTranslatorState.jpDialogue);
     }
 
-    // 唸出單一道料理的日文名稱
     function speakSingleDishJapanese(index) {
       const item = menuTranslatorState.items[index];
       if (!item) return;
       speakJapanesePhrase(item.jpName);
     }
 
-    // 唸出整句給店員聽的日文點餐對話
     function speakFullMenuOrderDialogue() {
       if (!menuTranslatorState.jpDialogue) return;
       const spokenText = menuTranslatorState.jpDialogue
@@ -6611,7 +6774,6 @@ function renderTop3CreditCards(rawKeyword) {
       speakJapanesePhrase(spokenText);
     }
 
-    // Base64 轉 ArrayBuffer 與 PCM16 轉 WAV 音訊工具（供 Gemini TTS 播放使用）
     function menuBase64ToArrayBuffer(base64) {
       const binaryString = atob(base64);
       const len = binaryString.length;
@@ -6657,7 +6819,18 @@ function renderTop3CreditCards(rawKeyword) {
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
-    // 日語語音朗讀主控函數（優先使用 Gemini 自然日語語音並快取，若離線或異常則自動切換瀏覽器日文語音）
+    function fallbackBrowserJapaneseSpeech(jpText) {
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(jpText);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } else {
+        showToast('目前裝置不支援語音播放');
+      }
+    }
+
+    // 日語語音朗讀主控函數
     async function speakJapanesePhrase(jpText) {
       if (!jpText) return;
 
@@ -6677,11 +6850,16 @@ function renderTop3CreditCards(rawKeyword) {
         return;
       }
 
+      const apiKey = getMenuGeminiApiKey();
+      if (!apiKey) {
+        fallbackBrowserJapaneseSpeech(jpText);
+        return;
+      }
+
       showToast('🔊 準備日文語音中...');
 
       try {
-        const apiKey = '';
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
         const payload = {
           contents: [
             {
@@ -6720,18 +6898,11 @@ function renderTop3CreditCards(rawKeyword) {
         }
         throw new Error('TTS 音訊格式未回傳');
       } catch (_err) {
-        if ('speechSynthesis' in window) {
-          const utter = new SpeechSynthesisUtterance(jpText);
-          utter.lang = 'ja-JP';
-          utter.rate = 0.92;
-          window.speechSynthesis.speak(utter);
-        } else {
-          showToast('目前裝置不支援語音播放');
-        }
+        fallbackBrowserJapaneseSpeech(jpText);
       }
     }
 
-    // 整個重置功能：清空所有已上傳照片、辨識表格、已選編號與對話，回到初始上傳畫面（保留畫質偏好設定）
+    // 整個重置功能
     function resetMenuTranslator() {
       if (menuTranslatorState.currentAudio) {
         menuTranslatorState.currentAudio.pause();
@@ -8653,7 +8824,8 @@ function renderTop3CreditCards(rawKeyword) {
       renderFallingLeaves();
       updateExchangeRateUI();
       renderCreditCardQuickChips();
-               renderCreditCardTable();
+      renderCreditCardTable();
+      syncMenuApiKeyUI();
       renderDaySelectorBar();
       renderSelectedDay();
       fetchLiveExchangeRate(false);

@@ -229,7 +229,7 @@
       </div>
 
       <!-- 六大主分頁導覽標籤（手機可橫向滑動不擠壓、電腦版 6 欄整齊排列） -->
-      <nav class="flex sm:grid sm:grid-cols-6 gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="主要功能分頁">
+      <nav class="flex sm:grid sm:grid-cols-7 gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="主要功能分頁">
         <button
           type="button"
           data-tab="itinerary"
@@ -283,6 +283,15 @@
         >
           <span>🛂</span>
           <span class="whitespace-nowrap">日本免稅新制</span>
+        </button>
+        <button
+          type="button"
+          data-tab="checklist"
+          onclick="switchTab('checklist')"
+          class="nav-tab-btn shrink-0 min-w-[82px] sm:min-w-0 min-h-[42px] px-2.5 sm:px-1.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold tracking-tight transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 bg-woodcard text-inkMuted border border-woodBorder hover:bg-parchment"
+        >
+          <span>🧳</span>
+          <span class="whitespace-nowrap">行前檢查</span>
         </button>
       </nav>
     </div>
@@ -1435,6 +1444,151 @@
       </div>
     </section>
 
+    <!-- ========================================== -->
+    <!-- 分頁 3.5：行前檢查 (Pre-trip Checklist Tab) -->
+    <!-- ========================================== -->
+    <section id="tab-checklist" class="hidden space-y-4">
+      <!-- 1. 標題引言與頂部即時進度卡 -->
+      <div class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-woodcard to-ginkgoLight/35 space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-maple/15 text-maple flex items-center justify-center text-2xl shrink-0 mt-0.5">
+            🧳
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-maple/15 text-maple mb-1.5">
+              2026/12/01–12/11 九州 11 日賞楓・自駕・免稅新制專屬清單
+            </span>
+            <h2 class="text-base sm:text-xl font-bold text-ink leading-snug">
+              出發前行李打包＆重要物品檢查表
+            </h2>
+            <p class="text-xs sm:text-sm text-inkMuted mt-1.5 leading-relaxed">
+              依本次自駕雪胎路段、高山零下氣溫、九重吊橋規定、日本免稅新制與紅眼航班量身整理。點擊項目打勾代表已放進行李箱（進度自動儲存於本機），滑至最下方可檢視未帶物品總結！
+            </p>
+          </div>
+        </div>
+
+        <!-- 頂部迷你進度條與重置鈕 -->
+        <div class="pt-2.5 border-t border-woodBorder/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-ink">
+            <span>📦 目前打包進度：</span>
+            <span id="checklistTopProgressText" class="px-2.5 py-0.5 rounded-full bg-moss text-white">
+              0 / 30 樣（0%）
+            </span>
+          </div>
+          <button
+            type="button"
+            onclick="resetPreTripChecklist()"
+            class="px-3 py-1.5 rounded-xl bg-parchment hover:bg-maple hover:text-white border border-woodBorder text-xs font-bold text-ink active:scale-95 transition"
+          >
+            🔄 清空所有勾選
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 類別一：🔴 絕對必須攜帶 -->
+      <div class="storybook-card p-4 sm:p-6 border-2 border-maple/35 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-woodBorder pb-2.5">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-maple text-white mb-1">
+              第一類｜缺一不可・影響入境／租車／退稅／安全
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-maple flex items-center gap-1.5">
+              <span>🔴</span> 絕對必須攜帶物品
+            </h3>
+          </div>
+          <span id="checklistMustBadge" class="text-xs font-bold px-3 py-1 rounded-xl bg-red-50 border border-maple/30 text-maple">
+            已帶 0 / 16 樣
+          </span>
+        </div>
+
+        <div id="checklistMustContainer" class="space-y-2">
+          <!-- 由 JS 動態渲染「絕對必須攜帶」項目 -->
+        </div>
+      </div>
+
+      <!-- 3. 類別二：🟡 可能需要攜帶 -->
+      <div class="storybook-card p-4 sm:p-6 border border-ginkgo/60 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-woodBorder pb-2.5">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-ginkgo text-white mb-1">
+              第二類｜視個人習慣・天氣變化與購物需求評估
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-amber-900 flex items-center gap-1.5">
+              <span>🟡</span> 可能需要攜帶物品
+            </h3>
+          </div>
+          <span id="checklistOptionalBadge" class="text-xs font-bold px-3 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
+            已帶 0 / 14 樣
+          </span>
+        </div>
+
+        <div id="checklistOptionalContainer" class="space-y-2">
+          <!-- 由 JS 動態渲染「可能需要攜帶」項目 -->
+        </div>
+      </div>
+
+      <!-- 4. 最底部：自動總結看板（X/Y 總進度 ＋ 兩類型尚未攜帶物品清單） -->
+      <div id="checklistFinalSummaryCard" class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-parchment to-mossLight/60 border-2 border-moss/45 space-y-4 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-moss text-white">
+              📊 行前打包自動總結報告
+            </span>
+            <h3 id="checklistSummaryHeadline" class="text-lg sm:text-xl font-bold text-ink mt-1.5">
+              目前已攜帶了 0 / 30 樣的物品
+            </h3>
+          </div>
+          <div class="text-right">
+            <span id="checklistSummaryPercent" class="text-2xl sm:text-3xl font-extrabold font-serif text-moss">
+              0%
+            </span>
+          </div>
+        </div>
+
+        <!-- 視覺進度條 -->
+        <div class="w-full h-3 rounded-full bg-woodBorder/60 overflow-hidden">
+          <div
+            id="checklistProgressBarFill"
+            class="h-full bg-gradient-to-r from-maple via-ginkgo to-moss transition-all duration-300 rounded-full"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- 分為兩大類型的「還有什麼物品沒帶」總結區塊 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <!-- 總結子卡 A：絕對必須攜帶之未帶物品 -->
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/95 border-2 border-maple/35 space-y-2">
+            <div class="flex items-center justify-between gap-2 border-b border-woodBorder/70 pb-2">
+              <span class="text-xs sm:text-sm font-bold text-maple flex items-center gap-1">
+                <span>🔴</span> 絕對必須攜帶｜尚未攜帶
+              </span>
+              <span id="checklistMissingMustCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-maple">
+                還缺 16 樣
+              </span>
+            </div>
+            <div id="checklistMissingMustList" class="flex flex-wrap gap-1.5 pt-0.5">
+              <!-- 由 JS 動態列出尚未勾選的必備物品 -->
+            </div>
+          </div>
+
+          <!-- 總結子卡 B：可能需要攜帶之未帶物品 -->
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-white/95 border border-amber-300 space-y-2">
+            <div class="flex items-center justify-between gap-2 border-b border-woodBorder/70 pb-2">
+              <span class="text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-1">
+                <span>🟡</span> 可能需要攜帶｜尚未攜帶
+              </span>
+              <span id="checklistMissingOptionalCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950">
+                還缺 14 樣
+              </span>
+            </div>
+            <div id="checklistMissingOptionalList" class="flex flex-wrap gap-1.5 pt-0.5">
+              <!-- 由 JS 動態列出尚未勾選的選備物品 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
     <!-- ========================================== -->
     <!-- 分頁 4：我的記帳本 (Expenses Book Tab)     -->
     <!-- ========================================== -->
@@ -6960,6 +7114,442 @@ function renderTop3CreditCards(rawKeyword) {
 
       showToast('🔄 已重置菜單翻譯，可重新上傳新菜單');
     }
+
+    /* ==========================================================================
+       六之四、「🧳 行前檢查」專屬物品資料庫與即時打包總結引擎
+       ========================================================================== */
+    const PRETRIP_CHECKLIST_STORAGE_KEY = 'kyushu_2026_pretrip_checklist_v1';
+
+    const PRETRIP_CHECKLIST_ITEMS = [
+      // ==================== 類別一：🔴 絕對必須攜帶（16 樣） ====================
+      {
+        id: 'must-1',
+        type: 'must',
+        tag: '證件入境',
+        name: '護照正本（效期須 6 個月以上）',
+        reason: 'Day 1 佐賀機場入境（走自動通關務必當場請職員補蓋入境許可章）、每日免稅購物、飯店入住及 Day 11 北九州機場 1F 機台掃描核銷必備。'
+      },
+      {
+        id: 'must-2',
+        type: 'must',
+        tag: '日本自駕',
+        name: '台灣汽車駕照正本',
+        reason: 'Day 1 佐賀機場取車展開 7 日自駕之法律強制規定，必須與日文譯本、護照正本同時出示，缺一無法取車。'
+      },
+      {
+        id: 'must-3',
+        type: 'must',
+        tag: '日本自駕',
+        name: '台灣駕照日文譯本（監理站核發正本）',
+        reason: '須於出發前向台灣監理站或線上申請紙本正本，日本不承認台灣國際駕照，自駕三證缺一不可。'
+      },
+      {
+        id: 'must-4',
+        type: 'must',
+        tag: '日本自駕',
+        name: '租車・雪胎（Studless）・ETC／HEP 預約確認單',
+        reason: 'Day 1 佐賀機場取車核對用，務必確認已含「雪胎」裝備以應對 Day 3–5 阿蘇與九重山區黑冰。'
+      },
+      {
+        id: 'must-5',
+        type: 'must',
+        tag: '登機通關',
+        name: '電子機票行程單＆Visit Japan Web (VJW) QR Code 截圖',
+        reason: 'Day 1 佐賀入境審查、海關申報，以及 Day 11 北九州機場 23:50 返台班機報到備查。'
+      },
+      {
+        id: 'must-6',
+        type: 'must',
+        tag: '重要憑證',
+        name: '高千穗峽划船＆重點溫泉旅館預約憑證',
+        reason: 'Day 3 高千穗峽 15:00–15:30 貸切划船報到憑證，以及 LA VISTA 南阿蘇、旅館 はちすの糸、RISONARE 下關等入住確認信。'
+      },
+      {
+        id: 'must-7',
+        type: 'must',
+        tag: '金融退稅',
+        name: '實體信用卡多張（含 JCB 卡與高回饋 VISA／Master）',
+        reason: '2026 免稅新制須綁定實體卡退稅（Global Blue 建議綁 JCB 避匯差，部分平台需填背面 CVV 安全碼），且福岡三越／岩田屋與藥妝優惠均需刷實體卡。'
+      },
+      {
+        id: 'must-8',
+        type: 'must',
+        tag: '金融現金',
+        name: '日圓現鈔＆零錢包（建議備足 ¥50,000 以上）',
+        reason: '支付阿蘇山公園道路通行費（¥1,000）、神社參拜與御朱印、由布院湯之坪／阿蘇門前町／唐戶市場小吃與部分停車場。'
+      },
+      {
+        id: 'must-9',
+        type: 'must',
+        tag: '網路通訊',
+        name: '日本上網 SIM 卡 / eSIM / 原號漫遊已開通',
+        reason: 'Day 1–7 自駕即時導航、查詢日本氣象廳預報、高千穗峽與阿蘇中岳火口即時開放狀態，以及免稅平台線上登錄必備。'
+      },
+      {
+        id: 'must-10',
+        type: 'must',
+        tag: '電力續航',
+        name: '手機充電線（含車用充電線／頭）與行動電源',
+        reason: '自駕全程開啟 Google Maps 導航耗電量大；行動電源務必放隨身手提行李、嚴禁託運。'
+      },
+      {
+        id: 'must-11',
+        type: 'must',
+        tag: '高山保暖',
+        name: '防風連帽羽絨大衣或 Gore-Tex 衝鋒外套',
+        reason: 'Day 3–5 阿蘇火山、高千穗峽、九重吊橋低溫達 -2°C～8°C，且皿倉山、福岡塔、御船山樂園夜間賞楓風大寒冽。'
+      },
+      {
+        id: 'must-12',
+        type: 'must',
+        tag: '保暖穿搭',
+        name: '長袖發熱衣＆中層保暖毛衣／刷毛外套（洋蔥式穿法）',
+        reason: '12 月九州室內與百貨暖氣強、戶外海風與山區冷冽，需方便隨時穿脫調節體溫。'
+      },
+      {
+        id: 'must-13',
+        type: 'must',
+        tag: '防滑步行',
+        name: '抓地力佳的防滑步行鞋／靴',
+        reason: '雷山千如寺、上色見熊野座神社青苔石階、九醉溪步道與高千穗峽遊步道皆有濕滑落葉與露水。'
+      },
+      {
+        id: 'must-14',
+        type: 'must',
+        tag: '保暖配件',
+        name: '圍巾、毛帽與保暖手套',
+        reason: '阿蘇山頂、九重「夢」大吊橋（海拔 1,000m）與傍晚金鱗湖日落後氣溫驟降必備。'
+      },
+      {
+        id: 'must-15',
+        type: 'must',
+        tag: '健康常備',
+        name: '個人常備處方藥＆腸胃／感冒／止痛藥',
+        reason: '自駕山區與溫泉鄉夜間購藥不便，務必隨身攜帶個人習慣用藥以備不時之需。'
+      },
+      {
+        id: 'must-16',
+        type: 'must',
+        tag: '交通支付',
+        name: '手機 Apple Wallet 交通卡（Suica / PASMO / ICOCA）',
+        reason: 'Day 8–11 福岡地鐵、西鐵、JR 與關門海峽大眾運輸及超商感應結帳必備（行前可用富邦 J 卡／幣倍卡儲值享高回饋）。'
+      },
+
+      // ==================== 類別二：🟡 可能需要攜帶（14 樣） ====================
+      {
+        id: 'opt-1',
+        type: 'optional',
+        tag: '吊橋雨具',
+        name: '輕便雨衣（兩件式或連帽雨衣）',
+        reason: 'Day 4 九重「夢」大吊橋明文規定「橋上嚴禁撐傘」，遇雨雪或高千穗峽划船水氣時，雨衣是唯一合法遮雨裝備。'
+      },
+      {
+        id: 'opt-2',
+        type: 'optional',
+        tag: '市區雨具',
+        name: '抗風折疊雨傘',
+        reason: '福岡、小倉、門司港等平地市區遇到冬雨時使用（注意進入吊橋區須改穿雨衣）。'
+      },
+      {
+        id: 'opt-3',
+        type: 'optional',
+        tag: '自駕輔助',
+        name: '車用手機架（冷氣出風口夾式）',
+        reason: '日本租車雖附車載導航，但搭配手機 Google Maps 與本手札「一鍵複製日文店名」導航更直覺順手。'
+      },
+      {
+        id: 'opt-4',
+        type: 'optional',
+        tag: '自駕防眩',
+        name: '偏光太陽眼鏡',
+        reason: '12 月冬季晴天太陽仰角低，自駕行經阿蘇草原或山波快速道路時可防刺眼陽光與路面反光。'
+      },
+      {
+        id: 'opt-5',
+        type: 'optional',
+        tag: '免稅收納',
+        name: '透明夾鏈袋／收據分類收納夾',
+        reason: '2026 免稅新制採「單張收據連坐核銷制」，將同張收據的商品與實體收據集中收納，Day 11 北九州機場海關抽驗才不會漏件。'
+      },
+      {
+        id: 'opt-6',
+        type: 'optional',
+        tag: '購物分裝',
+        name: '大型可折疊購物袋／行李擴充袋',
+        reason: '天神（三越、岩田屋、PARCO）、博多運河城、唐吉訶德與小倉採買伴手禮及免稅品分裝用。'
+      },
+      {
+        id: 'opt-7',
+        type: 'optional',
+        tag: '防寒小物',
+        name: '暖暖包（手握式／貼式）',
+        reason: 'Day 3–5 高山零下清晨、皿倉山與福岡塔看夜景時貼在背部或放口袋保暖超實用。'
+      },
+      {
+        id: 'opt-8',
+        type: 'optional',
+        tag: '乾燥保濕',
+        name: '高保濕乳液、護手霜與護唇膏',
+        reason: '12 月日本冬季氣候乾燥加上飯店與車內暖氣，皮膚與嘴唇極易乾裂。'
+      },
+      {
+        id: 'opt-9',
+        type: 'optional',
+        tag: '山路暈車',
+        name: '暈車藥',
+        reason: 'Day 3–5 阿蘇全景道路、高千穗山路、山波快速道路多連續彎道，以及高千穗峽划船備用。'
+      },
+      {
+        id: 'opt-10',
+        type: 'optional',
+        tag: '溫泉泡湯',
+        name: '髮圈／鯊魚夾＆貼身換洗衣物收納袋',
+        reason: '入住 LA VISTA 南阿蘇、旅館 はちすの糸、武雄與別府溫泉泡湯時，長髮必須盤起不可入池。'
+      },
+      {
+        id: 'opt-11',
+        type: 'optional',
+        tag: '視力備品',
+        name: '備用眼鏡／日拋隱形眼鏡與人工淚液',
+        reason: '溫泉蒸氣與冬季乾燥冷風容易讓眼睛乾澀，自駕時保持視線清晰尤為重要。'
+      },
+      {
+        id: 'opt-12',
+        type: 'optional',
+        tag: '紅眼航班',
+        name: '充氣頸枕、遮光眼罩與耳塞',
+        reason: 'Day 11 搭乘 23:50 北九州返台紅眼班機，在候機室與機上補眠更舒適。'
+      },
+      {
+        id: 'opt-13',
+        type: 'optional',
+        tag: '多孔充電',
+        name: '多孔 USB 快充頭／雙孔短延長線',
+        reason: '日本電壓為 100V 雙平腳插座（與台灣相同無需轉接頭），但多台手機、行動電源、相機同時充電時多孔快充頭很方便。'
+      },
+      {
+        id: 'opt-14',
+        type: 'optional',
+        tag: '參拜候位',
+        name: '御朱印帳／小筆記本與原子筆',
+        reason: '參拜太宰府天滿宮、阿蘇神社、上色見熊野座神社、高千穗神社收集限定御朱印，以及填寫高千穂牛レストラン 和門外候位單。'
+      }
+    ];
+
+    let preTripCheckedMap = {};
+
+    function loadPreTripChecklistState() {
+      try {
+        const raw = localStorage.getItem(PRETRIP_CHECKLIST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            preTripCheckedMap = parsed;
+            return;
+          }
+        }
+      } catch (_e) {}
+      preTripCheckedMap = {};
+    }
+
+    function savePreTripChecklistState() {
+      try {
+        localStorage.setItem(PRETRIP_CHECKLIST_STORAGE_KEY, JSON.stringify(preTripCheckedMap));
+      } catch (_e) {}
+    }
+
+    function togglePreTripChecklistItem(itemId) {
+      preTripCheckedMap[itemId] = !preTripCheckedMap[itemId];
+      if (!preTripCheckedMap[itemId]) {
+        delete preTripCheckedMap[itemId];
+      }
+      savePreTripChecklistState();
+      renderPreTripChecklist();
+    }
+
+    function scrollToChecklistItem(itemId) {
+      const el = document.getElementById(`chk-row-${itemId}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('ring-2', 'ring-maple');
+      setTimeout(() => {
+        el.classList.remove('ring-2', 'ring-maple');
+      }, 1400);
+    }
+
+    function resetPreTripChecklist() {
+      preTripCheckedMap = {};
+      savePreTripChecklistState();
+      renderPreTripChecklist();
+      showToast('🔄 已清空所有行前檢查勾選紀錄');
+    }
+
+    function renderPreTripChecklist() {
+      const mustContainer = document.getElementById('checklistMustContainer');
+      const optContainer = document.getElementById('checklistOptionalContainer');
+      if (!mustContainer || !optContainer) return;
+
+      const mustItems = PRETRIP_CHECKLIST_ITEMS.filter((i) => i.type === 'must');
+      const optItems = PRETRIP_CHECKLIST_ITEMS.filter((i) => i.type === 'optional');
+
+      const renderItemRow = (item, isMust) => {
+        const isChecked = !!preTripCheckedMap[item.id];
+        const tagStyle = isMust
+          ? 'bg-maple/12 text-maple border-maple/25'
+          : 'bg-ginkgoLight/70 text-amber-950 border-amber-300';
+
+        return `
+          <label
+            id="chk-row-${escapeHtml(item.id)}"
+            class="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl border transition cursor-pointer select-none ${
+              isChecked
+                ? 'bg-mossLight/65 border-moss/35 opacity-85'
+                : 'bg-parchment/75 hover:bg-ginkgoLight/25 border-woodBorder'
+            }"
+          >
+            <input
+              type="checkbox"
+              ${isChecked ? 'checked' : ''}
+              onchange="togglePreTripChecklistItem('${escapeHtml(item.id)}')"
+              class="mt-1 w-5 h-5 rounded-md accent-[#3D5A45] cursor-pointer shrink-0"
+            />
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md border ${tagStyle}">
+                  ${escapeHtml(item.tag)}
+                </span>
+                <span class="text-xs sm:text-sm font-bold leading-snug ${
+                  isChecked ? 'line-through text-inkMuted' : 'text-ink'
+                }">
+                  ${escapeHtml(item.name)}
+                </span>
+                ${
+                  isChecked
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-moss text-white">✓ 已裝箱</span>'
+                    : ''
+                }
+              </div>
+              <p class="text-[11px] sm:text-xs text-inkMuted leading-relaxed">
+                ${escapeHtml(item.reason)}
+              </p>
+            </div>
+          </label>
+        `;
+      };
+
+      mustContainer.innerHTML = mustItems.map((i) => renderItemRow(i, true)).join('');
+      optContainer.innerHTML = optItems.map((i) => renderItemRow(i, false)).join('');
+
+      // 自動計算 X / Y 與兩類型未帶物品總結
+      const mustChecked = mustItems.filter((i) => preTripCheckedMap[i.id]);
+      const mustMissing = mustItems.filter((i) => !preTripCheckedMap[i.id]);
+
+      const optChecked = optItems.filter((i) => preTripCheckedMap[i.id]);
+      const optMissing = optItems.filter((i) => !preTripCheckedMap[i.id]);
+
+      const totalX = mustChecked.length + optChecked.length;
+      const totalY = PRETRIP_CHECKLIST_ITEMS.length;
+      const percent = totalY > 0 ? Math.round((totalX / totalY) * 100) : 0;
+
+      const topProgressEl = document.getElementById('checklistTopProgressText');
+      if (topProgressEl) {
+        topProgressEl.textContent = `${totalX} / ${totalY} 樣（${percent}%）`;
+      }
+
+      const mustBadge = document.getElementById('checklistMustBadge');
+      if (mustBadge) {
+        mustBadge.textContent = `已帶 ${mustChecked.length} / ${mustItems.length} 樣`;
+      }
+
+      const optBadge = document.getElementById('checklistOptionalBadge');
+      if (optBadge) {
+        optBadge.textContent = `已帶 ${optChecked.length} / ${optItems.length} 樣`;
+      }
+
+      const summaryHeadline = document.getElementById('checklistSummaryHeadline');
+      if (summaryHeadline) {
+        summaryHeadline.textContent = `目前已攜帶了 ${totalX} / ${totalY} 樣的物品`;
+      }
+
+      const summaryPercent = document.getElementById('checklistSummaryPercent');
+      if (summaryPercent) {
+        summaryPercent.textContent = `${percent}%`;
+      }
+
+      const progressBarFill = document.getElementById('checklistProgressBarFill');
+      if (progressBarFill) {
+        progressBarFill.style.width = `${percent}%`;
+      }
+
+      // 更新「🔴 絕對必須攜帶」尚未攜帶清單
+      const missingMustCount = document.getElementById('checklistMissingMustCount');
+      const missingMustList = document.getElementById('checklistMissingMustList');
+      if (missingMustCount) {
+        missingMustCount.textContent = mustMissing.length === 0
+          ? '全數帶齊 ✓'
+          : `還缺 ${mustMissing.length} 樣`;
+        missingMustCount.className = mustMissing.length === 0
+          ? 'text-xs font-bold px-2 py-0.5 rounded-full bg-moss text-white'
+          : 'text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-maple';
+      }
+      if (missingMustList) {
+        if (mustMissing.length === 0) {
+          missingMustList.innerHTML = '<p class="text-xs font-bold text-moss py-1">🎉 太棒了！「絕對必須攜帶」的 16 樣物品已全數裝進行李箱！</p>';
+        } else {
+          missingMustList.innerHTML = mustMissing
+            .map(
+              (item) => `
+                <button
+                  type="button"
+                  onclick="scrollToChecklistItem('${escapeHtml(item.id)}')"
+                  title="點擊定位到此項目"
+                  class="text-left text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-maple/25 text-maple transition active:scale-95"
+                >
+                  • ${escapeHtml(item.name)}
+                </button>
+              `
+            )
+            .join('');
+        }
+      }
+
+      // 更新「🟡 可能需要攜帶」尚未攜帶清單
+      const missingOptCount = document.getElementById('checklistMissingOptionalCount');
+      const missingOptList = document.getElementById('checklistMissingOptionalList');
+      if (missingOptCount) {
+        missingOptCount.textContent = optMissing.length === 0
+          ? '全數帶齊 ✓'
+          : `還缺 ${optMissing.length} 樣`;
+        missingOptCount.className = optMissing.length === 0
+          ? 'text-xs font-bold px-2 py-0.5 rounded-full bg-moss text-white'
+          : 'text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950';
+      }
+      if (missingOptList) {
+        if (optMissing.length === 0) {
+          missingOptList.innerHTML = '<p class="text-xs font-bold text-moss py-1">✨ 「可能需要攜帶」的 14 樣物品也已全數備齊！</p>';
+        } else {
+          missingOptList.innerHTML = optMissing
+            .map(
+              (item) => `
+                <button
+                  type="button"
+                  onclick="scrollToChecklistItem('${escapeHtml(item.id)}')"
+                  title="點擊定位到此項目"
+                  class="text-left text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 transition active:scale-95"
+                >
+                  • ${escapeHtml(item.name)}
+                </button>
+              `
+            )
+            .join('');
+        }
+      }
+    }
+
+    function initPreTripChecklist() {
+      loadPreTripChecklistState();
+      renderPreTripChecklist();
+    }
     
     /* ==========================================================================
        七、分頁切換與每日行程渲染引擎
@@ -6969,7 +7559,7 @@ function renderTop3CreditCards(rawKeyword) {
       if (tabName === 'creditcard' && typeof initDraggableCollapsedBar === 'function') {
         initDraggableCollapsedBar();
       }
-      const tabs = ['itinerary', 'creditcard', 'expenses', 'menu', 'weather', 'taxfree'];
+      const tabs = ['itinerary', 'creditcard', 'expenses', 'menu', 'weather', 'taxfree', 'checklist'];
 
       tabs.forEach((t) => {
         const section = document.getElementById(`tab-${t}`);
@@ -8828,6 +9418,7 @@ function renderTop3CreditCards(rawKeyword) {
       renderCreditCardQuickChips();
       renderCreditCardTable();
       syncMenuApiKeyUI();
+      initPreTripChecklist();
       renderDaySelectorBar();
       renderSelectedDay();
       fetchLiveExchangeRate(false);

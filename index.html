@@ -567,14 +567,14 @@
               rel="noopener noreferrer"
               class="text-maple font-bold underline"
             >Google AI Studio（點此免費申請）</a>
-            取得 <code class="px-1 py-0.5 rounded bg-white border border-woodBorder font-mono text-[11px]">AIza...</code> 開頭的金鑰貼上即可（設定一次永久有效）。
+            取得 <code class="px-1 py-0.5 rounded bg-white border border-woodBorder font-mono text-[11px]">AQ...</code> 或 <code class="px-1 py-0.5 rounded bg-white border border-woodBorder font-mono text-[11px]">AIza...</code> 開頭的金鑰貼上即可（設定一次永久有效）。
           </p>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input
               id="menuGeminiApiKeyInput"
               type="password"
               autocomplete="off"
-              placeholder="貼上您的 Google Gemini API Key（AIzaSy...）"
+              placeholder="貼上您的 Google Gemini API Key（AQ.Ab8RN6...）"
               class="flex-1 px-3 py-2 rounded-xl bg-white border border-woodBorder text-xs sm:text-sm font-mono text-ink focus:outline-none focus:border-maple"
             />
             <div class="flex items-center gap-1.5 shrink-0">
@@ -6021,7 +6021,7 @@ function renderTop3CreditCards(rawKeyword) {
 
       if (key) {
         card.className = 'storybook-card p-3 sm:p-3.5 bg-mossLight/60 border border-moss/40 space-y-2';
-        const masked = key.length > 10 ? `${key.slice(0, 6)}••••${key.slice(-4)}` : '已儲存';
+        const masked = key.length > 14 ? `${key.slice(0, 9)}••••${key.slice(-4)}` : '已儲存';
         title.textContent = `✅ 已設定本機 Gemini API 金鑰（${masked}）`;
         title.className = 'text-xs sm:text-sm font-bold text-moss';
         body.classList.add('hidden');
@@ -6062,8 +6062,9 @@ function renderTop3CreditCards(rawKeyword) {
       const input = document.getElementById('menuGeminiApiKeyInput');
       if (!input) return;
       const val = input.value.trim();
-      if (!val || !val.startsWith('AIza')) {
-        showMenuError('請輸入正確的 Google Gemini API Key（通常以 AIza 開頭，可從上方 Google AI Studio 連結免費取得）。');
+      const isValidFormat = val.length >= 20 && (val.startsWith('AQ.') || val.startsWith('AIza'));
+      if (!isValidFormat) {
+        showMenuError('請輸入正確的 Google Gemini API Key（新版為 AQ. 開頭，舊版為 AIza 開頭）。');
         return;
       }
       try {
@@ -6502,7 +6503,7 @@ function renderTop3CreditCards(rawKeyword) {
         showToast(`✅ 成功辨識共 ${pages.length} 頁、合計 ${items.length} 道料理！`);
       } catch (err) {
         const errMsg = err.message || '菜單翻譯連線失敗，請稍後再試。';
-        if (errMsg.includes('API key') || errMsg.includes('Permission denied')) {
+        if (errMsg.includes('API key') || errMsg.includes('Permission denied') || errMsg.includes('401')) {
           toggleMenuApiKeyPanel(true);
           showMenuError(`API 金鑰驗證失敗（${errMsg}）。請確認您貼上的 Google AI Studio 金鑰是否正確且未被停用。`);
         } else {

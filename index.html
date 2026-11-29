@@ -506,32 +506,33 @@
     <!-- 分頁 1.8：菜單翻譯 (Menu Translator Tab)   -->
     <!-- ========================================== -->
     <section id="tab-menu" class="hidden space-y-4">
-      <!-- 1. 標題引言與重置按鈕卡 -->
-      <div class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-woodcard to-ginkgoLight/35">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <div class="w-11 h-11 rounded-2xl bg-maple/15 text-maple flex items-center justify-center text-2xl shrink-0">
-              🍱
-            </div>
-            <div>
-              <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-maple/15 text-maple mb-1">
-                多頁拍照識菜 × 繁中解說 × 日語點餐助手
-              </span>
-              <h2 class="text-lg sm:text-xl font-bold text-ink">
-                日本餐廳日文菜單翻譯＆語音點餐助手
-              </h2>
-              <p class="text-xs sm:text-sm text-inkMuted mt-1 leading-relaxed">
-                支援單張或多頁菜單同時上傳，自動翻譯為繁體中文並說明料理特色；支援單品日文發音，選好餐點編號後還能直接產生給店員看的日文點餐對話與整句語音！
-              </p>
-            </div>
+      <!-- 1. 標題引言與重置按鈕卡（手機版上下滿版排列，徹底解決文字直排擠壓） -->
+      <div class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-woodcard to-ginkgoLight/35 space-y-3">
+        <!-- 上半部：圖示與全寬文字說明 -->
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-maple/15 text-maple flex items-center justify-center text-2xl shrink-0 mt-0.5">
+            🍱
           </div>
+          <div class="flex-1 min-w-0">
+            <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-maple/15 text-maple mb-1.5">
+              多頁拍照識菜 × 繁中解說 × 日語點餐助手
+            </span>
+            <h2 class="text-base sm:text-xl font-bold text-ink leading-snug">
+              日本餐廳日文菜單翻譯＆語音點餐助手
+            </h2>
+            <p class="text-xs sm:text-sm text-inkMuted mt-1.5 leading-relaxed">
+              支援單張或多頁菜單同時上傳，自動翻譯為繁體中文並說明料理特色；支援單品日文發音，選好餐點編號後還能直接產生給店員看的日文點餐對話與整句語音！
+            </p>
+          </div>
+        </div>
 
-          <!-- 隨時可點擊的「整個重置」按鈕 -->
+        <!-- 下半部：重置按鈕（手機版靠右對齊、不擠壓上方文字寬度） -->
+        <div class="pt-2 border-t border-woodBorder/60 flex justify-end">
           <button
             id="menuTopResetBtn"
             type="button"
             onclick="resetMenuTranslator()"
-            class="px-3.5 py-2 rounded-xl bg-parchment hover:bg-maple hover:text-white border border-woodBorder text-xs sm:text-sm font-bold text-ink active:scale-95 transition flex items-center gap-1.5 shrink-0 shadow-sm"
+            class="px-3.5 py-1.5 sm:py-2 rounded-xl bg-parchment hover:bg-maple hover:text-white border border-woodBorder text-xs sm:text-sm font-bold text-ink active:scale-95 transition flex items-center gap-1.5 shadow-sm"
           >
             <span>🔄</span>
             <span>重置／上傳新菜單</span>

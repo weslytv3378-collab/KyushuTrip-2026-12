@@ -228,9 +228,8 @@
         </div>
       </div>
 
-      <!-- 四大主分頁導覽標籤（Mobile-First 大觸控區域） -->
-      <!-- 五大主分頁導覽標籤（手機可橫向滑動不擠壓、電腦版 5 欄整齊排列） -->
-      <nav class="flex sm:grid sm:grid-cols-5 gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="主要功能分頁">
+      <!-- 六大主分頁導覽標籤（手機可橫向滑動不擠壓、電腦版 6 欄整齊排列） -->
+      <nav class="flex sm:grid sm:grid-cols-6 gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="主要功能分頁">
         <button
           type="button"
           data-tab="itinerary"
@@ -257,6 +256,15 @@
         >
           <span>📒</span>
           <span class="whitespace-nowrap">我的記帳本</span>
+        </button>
+        <button
+          type="button"
+          data-tab="menu"
+          onclick="switchTab('menu')"
+          class="nav-tab-btn shrink-0 min-w-[82px] sm:min-w-0 min-h-[42px] px-2.5 sm:px-1.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold tracking-tight transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 bg-woodcard text-inkMuted border border-woodBorder hover:bg-parchment"
+        >
+          <span>🍱</span>
+          <span class="whitespace-nowrap">菜單翻譯</span>
         </button>
         <button
           type="button"
@@ -494,6 +502,299 @@
       </div>
     </section>
 
+    <!-- ========================================== -->
+    <!-- 分頁 1.8：菜單翻譯 (Menu Translator Tab)   -->
+    <!-- ========================================== -->
+    <section id="tab-menu" class="hidden space-y-4">
+      <!-- 1. 標題引言與重置按鈕卡 -->
+      <div class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-woodcard to-ginkgoLight/35">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div class="w-11 h-11 rounded-2xl bg-maple/15 text-maple flex items-center justify-center text-2xl shrink-0">
+              🍱
+            </div>
+            <div>
+              <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-maple/15 text-maple mb-1">
+                多頁拍照識菜 × 繁中解說 × 日語點餐助手
+              </span>
+              <h2 class="text-lg sm:text-xl font-bold text-ink">
+                日本餐廳日文菜單翻譯＆語音點餐助手
+              </h2>
+              <p class="text-xs sm:text-sm text-inkMuted mt-1 leading-relaxed">
+                支援單張或多頁菜單同時上傳，自動翻譯為繁體中文並說明料理特色；支援單品日文發音，選好餐點編號後還能直接產生給店員看的日文點餐對話與整句語音！
+              </p>
+            </div>
+          </div>
+
+          <!-- 隨時可點擊的「整個重置」按鈕 -->
+          <button
+            id="menuTopResetBtn"
+            type="button"
+            onclick="resetMenuTranslator()"
+            class="px-3.5 py-2 rounded-xl bg-parchment hover:bg-maple hover:text-white border border-woodBorder text-xs sm:text-sm font-bold text-ink active:scale-95 transition flex items-center gap-1.5 shrink-0 shadow-sm"
+          >
+            <span>🔄</span>
+            <span>重置／上傳新菜單</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 菜單圖片上傳、解析度模式切換與多頁預覽卡片 -->
+      <div class="storybook-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-ink flex items-center gap-1.5">
+            <span>📸</span> 第一步：選擇畫質模式並上傳菜單照片（可多張）
+          </h3>
+          <span id="menuUploadStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-parchment border border-woodBorder text-inkMuted">
+            尚未上傳圖片
+          </span>
+        </div>
+
+        <!-- 自由切換「智慧壓縮」或「原圖無壓縮」模式 -->
+        <div class="p-3 rounded-2xl bg-parchment/90 border border-woodBorder space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-ink">🖼️ 傳送畫質設定（可隨時切換）：</span>
+            <span id="menuFileSizeInfo" class="text-[11px] font-semibold text-moss"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="menuModeCompressedBtn"
+              type="button"
+              onclick="setMenuImageQualityMode('compressed')"
+              class="px-3 py-2 rounded-xl text-xs font-bold border transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-maple text-white border-maple shadow-sm"
+            >
+              <span>⚡ 智慧壓縮</span>
+              <span class="text-[10px] opacity-90">（快速・省流量）</span>
+            </button>
+            <button
+              id="menuModeOriginalBtn"
+              type="button"
+              onclick="setMenuImageQualityMode('original')"
+              class="px-3 py-2 rounded-xl text-xs font-bold border transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-woodcard text-ink border-woodBorder hover:bg-ginkgoLight/40"
+            >
+              <span>🔍 原圖無壓縮</span>
+              <span class="text-[10px] opacity-90">（手寫字・密字推薦）</span>
+            </button>
+          </div>
+          <p id="menuQualityHintText" class="text-[11px] text-inkMuted leading-relaxed">
+            💡 目前為「智慧壓縮」模式，適合印刷清晰的多頁菜單；若遇到<strong>居酒屋手寫毛筆字、粉筆黑板或字體較小</strong>的菜單，推薦切換為「原圖無壓縮」以獲得最高辨識度！
+          </p>
+        </div>
+
+        <!-- 初次上傳觸控區（支援一次多選多張照片） -->
+        <label
+          for="menuImageInput"
+          id="menuUploadDropzone"
+          class="block w-full rounded-2xl border-2 border-dashed border-maple/45 bg-parchment/70 hover:bg-ginkgoLight/30 p-6 sm:p-8 text-center cursor-pointer transition active:scale-[0.99]"
+        >
+          <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-maple/15 text-maple flex items-center justify-center text-2xl">
+            📷
+          </div>
+          <p class="text-sm sm:text-base font-bold text-ink">
+            點擊拍攝菜單，或從手機相簿一次選取多張照片
+          </p>
+          <p class="text-xs text-inkMuted mt-1">
+            支援多頁本子菜單、直式／橫式菜單、手寫黑板與居酒屋品項表
+          </p>
+          <input
+            id="menuImageInput"
+            type="file"
+            accept="image/*"
+            multiple
+            onchange="handleMenuImageUpload(event, false)"
+            class="hidden"
+          />
+        </label>
+
+        <!-- 隱藏的「➕ 加傳下一頁」檔案選擇器 -->
+        <input
+          id="menuAddMoreInput"
+          type="file"
+          accept="image/*"
+          multiple
+          onchange="handleMenuImageUpload(event, true)"
+          class="hidden"
+        />
+
+        <!-- 多頁圖片預覽縮圖網格（上傳後自動顯示） -->
+        <div id="menuPreviewWrapper" class="hidden space-y-3">
+          <div
+            id="menuPreviewGrid"
+            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 p-2.5 rounded-2xl border border-woodBorder bg-parchment/80"
+          >
+            <!-- 由 JS 動態渲染第 1 頁、第 2 頁...縮圖與單頁刪除鈕 -->
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label
+                for="menuAddMoreInput"
+                class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-xs font-bold text-amber-950 cursor-pointer transition active:scale-95 shadow-sm"
+              >
+                ➕ 加傳下一頁菜單
+              </label>
+              <label
+                for="menuImageInput"
+                class="px-3.5 py-2 rounded-xl bg-woodcard border border-woodBorder text-xs font-bold text-ink hover:bg-parchment cursor-pointer transition"
+              >
+                🖼️ 全部重選照片
+              </label>
+            </div>
+            <button
+              type="button"
+              onclick="retranslateCurrentMenu()"
+              class="px-3.5 py-2 rounded-xl bg-moss text-white hover:opacity-95 text-xs font-bold transition shadow-sm active:scale-95"
+            >
+              ✨ 依目前畫質重新辨識全部（<span id="menuPageCountBtnLabel">1</span> 頁）
+            </button>
+          </div>
+        </div>
+
+        <!-- AI 辨識翻譯中載入提示 -->
+        <div id="menuLoadingBox" class="hidden p-5 rounded-2xl bg-ginkgoLight/45 border border-ginkgo/50 text-center space-y-2">
+          <div class="inline-block w-7 h-7 border-3 border-maple border-t-transparent rounded-full animate-spin"></div>
+          <p id="menuLoadingTitle" class="text-sm font-bold text-maple">
+            正在為您辨識日文菜單並撰寫繁體中文料理說明...
+          </p>
+          <p class="text-xs text-inkMuted">
+            系統正在依頁碼順序整理每道料理的編號、食材介紹與日文讀音（多頁或原圖無壓縮模式視網速約需 6～15 秒）
+          </p>
+        </div>
+
+        <!-- 錯誤提示區（絕不使用 alert） -->
+        <div id="menuErrorBox" class="hidden p-4 rounded-2xl bg-red-50 border border-maple/40 text-xs sm:text-sm text-maple space-y-1">
+          <p class="font-bold">⚠️ 菜單辨識未成功</p>
+          <p id="menuErrorText" class="text-ink leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 3. 翻譯結果對照表區塊（辨識完成後顯示） -->
+      <div id="menuResultSection" class="hidden space-y-4">
+        <div class="storybook-card overflow-hidden">
+          <div class="px-4 py-3 bg-parchment border-b border-woodBorder flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-ink flex items-center gap-1.5">
+                <span>📋</span> 第二步：繁體中文菜單對照表（可聽日文發音＆點選編號）
+              </h3>
+              <p id="menuRestaurantNote" class="text-xs text-moss font-medium mt-0.5"></p>
+            </div>
+            <span id="menuItemCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-maple text-white">
+              共 0 道料理
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[660px]">
+              <thead>
+                <tr class="bg-gradient-to-r from-maple to-mapleDark text-white">
+                  <th class="p-3 font-bold w-[12%] text-center">編號 / 頁碼</th>
+                  <th class="p-3 font-bold w-[28%]">料理名稱（繁中 / 日文）</th>
+                  <th class="p-3 font-bold w-[32%]">料理食材與口味說明</th>
+                  <th class="p-3 font-bold w-[13%] text-center">日文發音</th>
+                  <th class="p-3 font-bold w-[15%] text-center">點餐份數</th>
+                </tr>
+              </thead>
+              <tbody id="menuTranslatedTableBody" class="divide-y divide-woodBorder bg-woodcard">
+                <!-- 由 JS 動態渲染每道料理 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. 編號點餐與日文對話產生器 -->
+        <div class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-woodcard to-mossLight/45 border-2 border-moss/35 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-moss flex items-center gap-1.5">
+                <span>🗣️</span> 第三步：輸入或勾選料理編號，產生給店員看的點餐對話
+              </h3>
+              <p class="text-xs text-inkMuted mt-0.5">
+                可直接輸入想點的編號（例如：<code class="px-1.5 py-0.5 rounded bg-parchment font-mono text-maple">1, 3, 5</code> 或 <code class="px-1.5 py-0.5 rounded bg-parchment font-mono text-maple">2號2份、4號</code>），或直接在上方表格按「＋」增減！
+              </p>
+            </div>
+          </div>
+
+          <!-- 編號文字輸入列 -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              id="menuOrderNumbersInput"
+              type="text"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();applyMenuNumbersFromInput();}"
+              placeholder="輸入想點的料理編號（如：1, 3, 5 或 1號2份、4號）"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-woodBorder text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-moss"
+            />
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="applyMenuNumbersFromInput()"
+                class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-moss text-white text-xs sm:text-sm font-bold hover:opacity-95 active:scale-95 transition shadow-sm"
+              >
+                ✨ 整理點餐對話
+              </button>
+              <button
+                type="button"
+                onclick="clearSelectedMenuDishes()"
+                class="px-3 py-2.5 rounded-xl bg-parchment border border-woodBorder text-xs font-bold text-inkMuted hover:text-maple active:scale-95 transition"
+              >
+                清空已選
+              </button>
+            </div>
+          </div>
+
+          <!-- 給店員看的通順日文點餐對話結果卡 -->
+          <div id="menuOrderDialogueCard" class="hidden rounded-2xl bg-white border-2 border-maple/50 p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-woodBorder pb-2.5">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-maple text-white">
+                🇯🇵 請直接出示此畫面給店員看，或點擊語音朗讀
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="menuSpeakFullOrderBtn"
+                  type="button"
+                  onclick="speakFullMenuOrderDialogue()"
+                  class="px-3.5 py-2 rounded-xl bg-maple hover:bg-mapleDark text-white text-xs sm:text-sm font-bold active:scale-95 transition shadow-sm flex items-center gap-1.5"
+                >
+                  <span>🔊</span>
+                  <span>語音唸出整句點餐對話</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="copyFullMenuOrderDialogue()"
+                  class="px-3 py-2 rounded-xl bg-parchment hover:bg-ginkgoLight/60 border border-woodBorder text-xs font-bold text-ink active:scale-95 transition"
+                >
+                  📋 複製日文
+                </button>
+              </div>
+            </div>
+
+            <!-- 超清晰日文點餐對話全文 -->
+            <div
+              id="menuJapaneseDialogueText"
+              class="p-3.5 sm:p-4 rounded-xl bg-parchment/80 border border-woodBorder text-base sm:text-lg font-bold text-ink leading-relaxed whitespace-pre-line tracking-wide"
+            ></div>
+
+            <!-- 對應繁體中文意思對照 -->
+            <div class="text-xs text-inkMuted bg-mossLight/50 rounded-xl p-3 leading-relaxed">
+              <span class="font-bold text-moss">🇹🇼 中文對照意思：</span>
+              <span id="menuChineseDialogueSummary"></span>
+            </div>
+          </div>
+
+          <!-- 底部整頁重置按鈕 -->
+          <div class="pt-2 border-t border-woodBorder/70 flex justify-end">
+            <button
+              type="button"
+              onclick="resetMenuTranslator()"
+              class="px-4 py-2 rounded-xl bg-woodcard hover:bg-maple hover:text-white border border-woodBorder text-xs font-bold text-ink active:scale-95 transition flex items-center gap-1.5"
+            >
+              <span>🔄</span>
+              <span>重置全部並上傳新的菜單</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    
     <!-- ========================================== -->
     <!-- 分頁 2：氣候與穿搭 (Weather & Clothing Tab) -->
     <!-- ========================================== -->
@@ -5615,6 +5916,879 @@ function renderTop3CreditCards(rawKeyword) {
     }
 
     /* ==========================================================================
+       六之三、「🍱 菜單翻譯」多頁 AI 視覺辨識、日文語音朗讀與點餐對話引擎
+       ========================================================================== */
+    let menuTranslatorState = {
+      pages: [],                  // [{ id, rawFile, dataUrl, base64, mimeType, bytes }]
+      qualityMode: 'compressed',  // 'compressed'（智慧壓縮）或 'original'（原圖無壓縮）
+      restaurantNote: '',
+      items: [],                  // [{ pageNumber, jpName, reading, zhName, description, price }]
+      quantities: {},             // { [dishIndex1Based]: count }
+      jpDialogue: '',
+      zhSummary: '',
+      ttsAudioCache: {},          // { [text]: audioObjectUrl }
+      currentAudio: null
+    };
+
+    // 格式化檔案大小顯示
+    function formatMenuBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      const kb = bytes / 1024;
+      return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
+    }
+
+    // 切換「智慧壓縮」或「原圖無壓縮」模式
+    function setMenuImageQualityMode(mode) {
+      menuTranslatorState.qualityMode = mode === 'original' ? 'original' : 'compressed';
+
+      const compBtn = document.getElementById('menuModeCompressedBtn');
+      const origBtn = document.getElementById('menuModeOriginalBtn');
+      const hintText = document.getElementById('menuQualityHintText');
+
+      const activeCls = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-maple text-white border-maple shadow-sm';
+      const inactiveCls = 'px-3 py-2 rounded-xl text-xs font-bold border transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-woodcard text-ink border-woodBorder hover:bg-ginkgoLight/40';
+
+      if (compBtn && origBtn) {
+        if (menuTranslatorState.qualityMode === 'original') {
+          origBtn.className = activeCls;
+          compBtn.className = inactiveCls;
+        } else {
+          compBtn.className = activeCls;
+          origBtn.className = inactiveCls;
+        }
+      }
+
+      if (hintText) {
+        if (menuTranslatorState.qualityMode === 'original') {
+          hintText.innerHTML = '🔍 已切換為「<strong>原圖無壓縮</strong>」模式：將 100% 保留所有頁面原始解析度與手寫筆畫細節送出辨識（多頁原圖檔案較大，傳送時間稍長數秒）。';
+        } else {
+          hintText.innerHTML = '💡 目前為「<strong>智慧壓縮</strong>」模式，適合印刷清晰的多頁菜單；若遇到<strong>居酒屋手寫毛筆字、粉筆黑板或字體較小</strong>的菜單，推薦切換為「原圖無壓縮」！';
+        }
+      }
+
+      updateMenuPagesPreviewUI();
+    }
+
+    // 模式 A：智慧壓縮單張圖片（等比例縮放至 1400px，兼顧速度與清晰度）
+    function compressMenuImageFile(file, maxDimension = 1400, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDimension || height > maxDimension) {
+              if (width > height) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              } else {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            const approxBytes = Math.round((base64.length * 3) / 4);
+            resolve({
+              dataUrl,
+              base64,
+              mimeType: 'image/jpeg',
+              bytes: approxBytes
+            });
+          };
+          img.onerror = () => reject(new Error(`圖片「${file.name}」載入失敗，請確認檔案格式。`));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error(`無法讀取圖片「${file.name}」，請重新選擇。`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 模式 B：原圖無壓縮讀取（完全不經 Canvas 縮放與重編碼，保留原始解析度）
+    function readOriginalMenuImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          const base64 = dataUrl.split(',')[1];
+          const mimeType = file.type || 'image/jpeg';
+          resolve({
+            dataUrl,
+            base64,
+            mimeType,
+            bytes: file.size || Math.round((base64.length * 3) / 4)
+          });
+        };
+        reader.onerror = () => reject(new Error(`無法讀取原始圖片「${file.name}」，請重新選擇。`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 依目前選擇的畫質模式準備單一檔案
+    async function prepareSingleMenuFile(file) {
+      if (menuTranslatorState.qualityMode === 'original') {
+        return await readOriginalMenuImageFile(file);
+      }
+      return await compressMenuImageFile(file);
+    }
+
+    // 指數退避重試 fetch 呼叫
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            return await response.json();
+          }
+          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          const errData = await response.json().catch(() => ({}));
+          const msg = errData?.error?.message || `HTTP 錯誤狀態碼 ${response.status}`;
+          throw new Error(msg);
+        } catch (err) {
+          if (attempt < maxRetries && (err.name === 'TypeError' || err.message.includes('429'))) {
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    // 更新多頁預覽縮圖網格、頁數標籤與總容量提示
+    function updateMenuPagesPreviewUI() {
+      const pages = menuTranslatorState.pages;
+      const previewWrapper = document.getElementById('menuPreviewWrapper');
+      const previewGrid = document.getElementById('menuPreviewGrid');
+      const dropzone = document.getElementById('menuUploadDropzone');
+      const statusBadge = document.getElementById('menuUploadStatusBadge');
+      const sizeInfo = document.getElementById('menuFileSizeInfo');
+      const countBtnLabel = document.getElementById('menuPageCountBtnLabel');
+
+      if (!pages || pages.length === 0) {
+        if (previewWrapper) previewWrapper.classList.add('hidden');
+        if (dropzone) dropzone.classList.remove('hidden');
+        if (sizeInfo) sizeInfo.textContent = '';
+        if (statusBadge) {
+          statusBadge.textContent = '尚未上傳圖片';
+          statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-parchment border border-woodBorder text-inkMuted';
+        }
+        return;
+      }
+
+      if (dropzone) dropzone.classList.add('hidden');
+      if (previewWrapper) previewWrapper.classList.remove('hidden');
+      if (countBtnLabel) countBtnLabel.textContent = String(pages.length);
+
+      const totalBytes = pages.reduce((acc, p) => acc + (p.bytes || 0), 0);
+      const modeLabel = menuTranslatorState.qualityMode === 'original' ? '原圖無壓縮' : '智慧壓縮';
+
+      if (sizeInfo) {
+        sizeInfo.textContent = `共 ${pages.length} 頁菜單・${modeLabel}（總計 ${formatMenuBytes(totalBytes)}）`;
+      }
+      if (statusBadge) {
+        statusBadge.textContent = `已載入 ${pages.length} 頁菜單（${modeLabel}）`;
+        statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-moss/15 text-moss';
+      }
+
+      if (previewGrid) {
+        previewGrid.innerHTML = pages
+          .map((page, idx) => {
+            const pageNum = idx + 1;
+            return `
+              <div class="relative rounded-xl overflow-hidden border border-woodBorder bg-white shadow-sm group">
+                <div class="aspect-[3/4] w-full bg-parchment/60 flex items-center justify-center overflow-hidden">
+                  <img
+                    src="${page.dataUrl}"
+                    alt="第 ${pageNum} 頁菜單"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <div class="px-2 py-1 bg-woodcard border-t border-woodBorder flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-ink">第 ${pageNum} 頁</span>
+                  <span class="text-inkMuted">${formatMenuBytes(page.bytes)}</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="removeMenuPage(${idx})"
+                  title="移除第 ${pageNum} 頁"
+                  class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-ink/75 hover:bg-maple text-white text-xs font-bold flex items-center justify-center shadow transition active:scale-90"
+                >
+                  ✕
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    // 處理單張或多張菜單圖片上傳（isAppend 為 true 時代表「➕ 加傳下一頁」）
+    async function handleMenuImageUpload(event, isAppend = false) {
+      const fileList = event.target?.files;
+      if (!fileList || fileList.length === 0) return;
+
+      const files = Array.from(fileList);
+      const errorBox = document.getElementById('menuErrorBox');
+      if (errorBox) errorBox.classList.add('hidden');
+
+      try {
+        const preparedPages = [];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const processed = await prepareSingleMenuFile(f);
+          preparedPages.push({
+            id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+            rawFile: f,
+            dataUrl: processed.dataUrl,
+            base64: processed.base64,
+            mimeType: processed.mimeType,
+            bytes: processed.bytes
+          });
+        }
+
+        if (isAppend) {
+          menuTranslatorState.pages = menuTranslatorState.pages.concat(preparedPages);
+        } else {
+          menuTranslatorState.pages = preparedPages;
+        }
+
+        // 清空 input 的 value，確保之後選同一張圖也能再次觸發 onchange
+        event.target.value = '';
+
+        updateMenuPagesPreviewUI();
+        await analyzeMenuImagesWithGemini();
+      } catch (err) {
+        showMenuError(err.message || '圖片處理發生錯誤，請重新上傳。');
+      }
+    }
+
+    // 移除其中一頁菜單照片
+    async function removeMenuPage(index) {
+      if (index < 0 || index >= menuTranslatorState.pages.length) return;
+      menuTranslatorState.pages.splice(index, 1);
+
+      if (menuTranslatorState.pages.length === 0) {
+        resetMenuTranslator();
+        return;
+      }
+
+      updateMenuPagesPreviewUI();
+      showToast(`已移除該頁，正在重新整合剩餘 ${menuTranslatorState.pages.length} 頁菜單...`);
+      await analyzeMenuImagesWithGemini();
+    }
+
+    // 依目前畫質設定重新編碼並辨識全部已上傳頁面（切換壓縮/原圖後無需重選照片！）
+    async function retranslateCurrentMenu() {
+      if (!menuTranslatorState.pages || menuTranslatorState.pages.length === 0) return;
+
+      try {
+        const updatedPages = [];
+        for (let i = 0; i < menuTranslatorState.pages.length; i++) {
+          const page = menuTranslatorState.pages[i];
+          if (page.rawFile) {
+            const processed = await prepareSingleMenuFile(page.rawFile);
+            updatedPages.push({
+              ...page,
+              dataUrl: processed.dataUrl,
+              base64: processed.base64,
+              mimeType: processed.mimeType,
+              bytes: processed.bytes
+            });
+          } else {
+            updatedPages.push(page);
+          }
+        }
+        menuTranslatorState.pages = updatedPages;
+        updateMenuPagesPreviewUI();
+        await analyzeMenuImagesWithGemini();
+      } catch (err) {
+        showMenuError(err.message || '重新處理多頁圖片時發生錯誤。');
+      }
+    }
+
+    // 呼叫 Gemini 視覺辨識多張日文菜單並結構化輸出繁體中文對照表
+    async function analyzeMenuImagesWithGemini() {
+      const pages = menuTranslatorState.pages;
+      if (!pages || pages.length === 0) return;
+
+      const loadingBox = document.getElementById('menuLoadingBox');
+      const loadingTitle = document.getElementById('menuLoadingTitle');
+      const errorBox = document.getElementById('menuErrorBox');
+      const resultSection = document.getElementById('menuResultSection');
+
+      if (loadingTitle) {
+        const pageStr = pages.length > 1 ? `共 ${pages.length} 頁` : '1 頁';
+        loadingTitle.textContent = menuTranslatorState.qualityMode === 'original'
+          ? `正在以「原圖無壓縮高解析度」仔細辨識（${pageStr}）手寫／日文菜單...`
+          : `正在為您辨識（${pageStr}）日文菜單並撰寫繁體中文料理說明...`;
+      }
+      if (loadingBox) loadingBox.classList.remove('hidden');
+      if (errorBox) errorBox.classList.add('hidden');
+      if (resultSection) resultSection.classList.add('hidden');
+
+      const promptText = [
+        '你是一位精通日本料理、日本居酒屋手寫菜單字體與台灣繁體中文的隨行美食翻譯官。',
+        `使用者總共上傳了 ${pages.length} 頁日文菜單圖片（已依序標註【第 1 頁菜單圖片】、【第 2 頁菜單圖片】...）。`,
+        '請仔細辨識每一頁圖片中的日文菜單（包含手寫毛筆字、黑板字或直排印刷文字），依照頁碼先後與各頁閱讀順序，將所有料理或飲品完整整理成一份統一清單：',
+        '1. pageNumber：該道料理所在的頁碼數字（1, 2, 3...）。',
+        '2. jpName：保留菜單上的日文原料理名稱（含漢字與假名）。',
+        '3. reading：提供該料理日文名稱的平假名讀音，方便語音發音與確認。',
+        '4. zhName：翻譯成自然、道地的台灣繁體中文料理名稱。',
+        '5. description：用繁體中文簡單說明該道料理的主要食材、烹調方式或口味特色（約 15～35 字，讓旅客一眼看懂是什麼料理）。',
+        '6. price：若菜單上有標示價格請填寫（如 ¥1,200），若未標示請填「依菜單」。',
+        '請勿遺漏任何一頁的品項，也不要憑空捏造菜單中不存在的料理。'
+      ].join('\n');
+
+      // 依序組裝文字提示與每一頁菜單圖片
+      const contentParts = [{ text: promptText }];
+      pages.forEach((page, idx) => {
+        contentParts.push({ text: `【第 ${idx + 1} 頁菜單圖片】` });
+        contentParts.push({
+          inlineData: {
+            mimeType: page.mimeType,
+            data: page.base64
+          }
+        });
+      });
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: contentParts
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              restaurantNote: {
+                type: 'STRING',
+                description: '簡短一句話描述這份多頁菜單的餐廳類型或特色（繁體中文）'
+              },
+              items: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    pageNumber: { type: 'INTEGER' },
+                    jpName: { type: 'STRING' },
+                    reading: { type: 'STRING' },
+                    zhName: { type: 'STRING' },
+                    description: { type: 'STRING' },
+                    price: { type: 'STRING' }
+                  },
+                  required: ['pageNumber', 'jpName', 'reading', 'zhName', 'description', 'price']
+                }
+              }
+            },
+            required: ['restaurantNote', 'items']
+          }
+        }
+      };
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      try {
+        const result = await fetchGeminiWithBackoff(apiUrl, payload);
+        const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJsonText) {
+          throw new Error('未能從菜單圖片中辨識出文字，請確認照片清晰或切換為「原圖無壓縮」後重試。');
+        }
+
+        const parsed = JSON.parse(rawJsonText);
+        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        if (items.length === 0) {
+          throw new Error('圖片中未偵測到清晰的日文料理品項，建議切換為「原圖無壓縮」或拉近拍攝菜單文字後再試一次。');
+        }
+
+        menuTranslatorState.restaurantNote = parsed.restaurantNote || `已完成 ${pages.length} 頁日文菜單辨識`;
+        menuTranslatorState.items = items;
+        menuTranslatorState.quantities = {};
+        menuTranslatorState.jpDialogue = '';
+        menuTranslatorState.zhSummary = '';
+
+        const orderInput = document.getElementById('menuOrderNumbersInput');
+        if (orderInput) orderInput.value = '';
+        const dialogueCard = document.getElementById('menuOrderDialogueCard');
+        if (dialogueCard) dialogueCard.classList.add('hidden');
+
+        renderTranslatedMenuTable();
+        if (resultSection) resultSection.classList.remove('hidden');
+        showToast(`✅ 成功辨識共 ${pages.length} 頁、合計 ${items.length} 道料理！`);
+      } catch (err) {
+        showMenuError(err.message || '菜單翻譯連線失敗，請稍後再試。');
+      } finally {
+        if (loadingBox) loadingBox.classList.add('hidden');
+      }
+    }
+
+    function showMenuError(message) {
+      const errorBox = document.getElementById('menuErrorBox');
+      const errorText = document.getElementById('menuErrorText');
+      if (errorText) errorText.textContent = message;
+      if (errorBox) errorBox.classList.remove('hidden');
+    }
+
+    // 渲染繁體中文菜單對照表（含編號、所屬頁碼、日文原名、料理說明、單品日文發音鈕與點餐份數調整）
+    function renderTranslatedMenuTable() {
+      const tbody = document.getElementById('menuTranslatedTableBody');
+      const countBadge = document.getElementById('menuItemCountBadge');
+      const noteEl = document.getElementById('menuRestaurantNote');
+      if (!tbody) return;
+
+      const items = menuTranslatorState.items;
+      const totalPages = menuTranslatorState.pages.length;
+      if (countBadge) {
+        countBadge.textContent = totalPages > 1
+          ? `${totalPages} 頁共 ${items.length} 道料理`
+          : `共 ${items.length} 道料理`;
+      }
+      if (noteEl) noteEl.textContent = menuTranslatorState.restaurantNote;
+
+      tbody.innerHTML = items
+        .map((item, idx) => {
+          const num = idx + 1;
+          const qty = menuTranslatorState.quantities[num] || 0;
+          const isSelected = qty > 0;
+          const pageBadge = totalPages > 1 && item.pageNumber
+            ? `<div class="mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-woodBorder/60 text-inkMuted inline-block">第 ${item.pageNumber} 頁</div>`
+            : '';
+
+          return `
+            <tr class="${isSelected ? 'bg-amber-50/90' : 'hover:bg-parchment/70'} transition-colors align-top">
+              <td class="p-3 text-center">
+                <div class="flex flex-col items-center">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-full font-extrabold text-xs sm:text-sm ${
+                    isSelected
+                      ? 'bg-maple text-white shadow-sm'
+                      : 'bg-parchment border border-woodBorder text-ink'
+                  }">
+                    ${num}
+                  </span>
+                  ${pageBadge}
+                </div>
+              </td>
+              <td class="p-3 space-y-1">
+                <div class="text-sm font-bold text-ink leading-snug">
+                  ${escapeHtml(item.zhName)}
+                </div>
+                <div class="text-xs font-semibold text-maple">
+                  ${escapeHtml(item.jpName)}
+                </div>
+                ${
+                  item.reading
+                    ? `<div class="text-[11px] text-inkMuted">${escapeHtml(item.reading)}</div>`
+                    : ''
+                }
+                ${
+                  item.price && item.price !== '依菜單'
+                    ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-ginkgoLight/60 text-amber-950">${escapeHtml(item.price)}</span>`
+                    : ''
+                }
+              </td>
+              <td class="p-3 text-xs text-ink leading-relaxed">
+                ${escapeHtml(item.description)}
+              </td>
+              <td class="p-3 text-center">
+                <button
+                  type="button"
+                  onclick="speakSingleDishJapanese(${idx})"
+                  title="以日文唸出此道料理名稱"
+                  class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-moss/15 hover:bg-moss hover:text-white text-moss text-xs font-bold active:scale-95 transition"
+                >
+                  <span>🔊</span>
+                  <span>唸日文</span>
+                </button>
+              </td>
+              <td class="p-3">
+                <div class="flex items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="changeMenuDishQuantity(${num}, -1)"
+                    class="w-7 h-7 rounded-lg bg-parchment hover:bg-woodBorder/60 border border-woodBorder text-xs font-bold text-ink flex items-center justify-center active:scale-90 transition"
+                    aria-label="減少份數"
+                  >
+                    －
+                  </button>
+                  <span class="w-6 text-center text-xs sm:text-sm font-extrabold ${isSelected ? 'text-maple' : 'text-inkMuted'}">
+                    ${qty}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="changeMenuDishQuantity(${num}, 1)"
+                    class="w-7 h-7 rounded-lg bg-maple hover:bg-mapleDark text-white text-xs font-bold flex items-center justify-center active:scale-90 transition shadow-sm"
+                    aria-label="增加份數"
+                  >
+                    ＋
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // 表格上的「＋ / －」份數調整
+    function changeMenuDishQuantity(dishNum, delta) {
+      const current = menuTranslatorState.quantities[dishNum] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete menuTranslatorState.quantities[dishNum];
+      } else {
+        menuTranslatorState.quantities[dishNum] = next;
+      }
+      syncInputFromMenuQuantities();
+      renderTranslatedMenuTable();
+      generateMenuOrderDialogue();
+    }
+
+    // 將目前勾選的份數同步回文字輸入框（方便使用者查看或微調）
+    function syncInputFromMenuQuantities() {
+      const input = document.getElementById('menuOrderNumbersInput');
+      if (!input) return;
+      const keys = Object.keys(menuTranslatorState.quantities)
+        .map(Number)
+        .sort((a, b) => a - b);
+
+      if (keys.length === 0) {
+        input.value = '';
+        return;
+      }
+
+      input.value = keys
+        .map((num) => {
+          const q = menuTranslatorState.quantities[num];
+          return q > 1 ? `${num}號(${q}份)` : `${num}號`;
+        })
+        .join('、');
+    }
+
+    // 解析使用者手動輸入的料理編號（支援「1, 3, 5」、「1號2份、4號」、「1 1 3」等各種寫法）
+    function applyMenuNumbersFromInput() {
+      const input = document.getElementById('menuOrderNumbersInput');
+      if (!input) return;
+      const raw = input.value.trim();
+
+      if (!raw) {
+        clearSelectedMenuDishes();
+        return;
+      }
+
+      const maxNum = menuTranslatorState.items.length;
+      const newQuantities = {};
+
+      // 依常見分隔符號切分（逗號、頓號、空白、和、跟、與、及）
+      const tokens = raw.split(/[,，、\s和跟與及+＋]+/).filter(Boolean);
+      let validCount = 0;
+
+      tokens.forEach((token) => {
+        // 支援「1號2份」、「1*2」、「1x2」、「1×2」格式
+        const multiMatch = token.match(/^#?(\d+)\s*(?:號|号)?\s*(?:[*xX×]\s*(\d+)|(\d+)\s*(?:份|個|碗|盤))$/);
+        if (multiMatch) {
+          const num = parseInt(multiMatch[1], 10);
+          const qty = parseInt(multiMatch[2] || multiMatch[3], 10);
+          if (num >= 1 && num <= maxNum && qty >= 1) {
+            newQuantities[num] = (newQuantities[num] || 0) + qty;
+            validCount++;
+          }
+          return;
+        }
+
+        // 一般單一編號（如「1」、「1號」）
+        const singleMatch = token.match(/^#?(\d+)(?:號|号)?$/);
+        if (singleMatch) {
+          const num = parseInt(singleMatch[1], 10);
+          if (num >= 1 && num <= maxNum) {
+            newQuantities[num] = (newQuantities[num] || 0) + 1;
+            validCount++;
+          }
+        }
+      });
+
+      if (validCount === 0) {
+        showToast(`請輸入 1 到 ${maxNum} 之間的有效料理編號`);
+        return;
+      }
+
+      menuTranslatorState.quantities = newQuantities;
+      renderTranslatedMenuTable();
+      generateMenuOrderDialogue();
+      showToast('已整理好給店員看的日文點餐對話！');
+    }
+
+    // 組合通順有禮貌的日文點餐對話語句與繁體中文對照
+    function generateMenuOrderDialogue() {
+      const card = document.getElementById('menuOrderDialogueCard');
+      const jpTextEl = document.getElementById('menuJapaneseDialogueText');
+      const zhSummaryEl = document.getElementById('menuChineseDialogueSummary');
+      if (!card || !jpTextEl || !zhSummaryEl) return;
+
+      const selectedNums = Object.keys(menuTranslatorState.quantities)
+        .map(Number)
+        .filter((n) => menuTranslatorState.quantities[n] > 0)
+        .sort((a, b) => a - b);
+
+      if (selectedNums.length === 0) {
+        card.classList.add('hidden');
+        menuTranslatorState.jpDialogue = '';
+        menuTranslatorState.zhSummary = '';
+        return;
+      }
+
+      const jpLines = ['すみません、注文をお願いします。'];
+      const zhParts = [];
+
+      selectedNums.forEach((num) => {
+        const item = menuTranslatorState.items[num - 1];
+        const qty = menuTranslatorState.quantities[num];
+        if (!item) return;
+        jpLines.push(`・「${item.jpName}」を ${qty}つ`);
+        zhParts.push(`${num}號「${item.zhName}」× ${qty}份`);
+      });
+
+      jpLines.push('以上をお願いします。');
+
+      const fullJpDialogue = jpLines.join('\n');
+      const fullZhSummary = `不好意思，我要點餐：${zhParts.join('、')}，以上麻煩了。`;
+
+      menuTranslatorState.jpDialogue = fullJpDialogue;
+      menuTranslatorState.zhSummary = fullZhSummary;
+
+      jpTextEl.textContent = fullJpDialogue;
+      zhSummaryEl.textContent = fullZhSummary;
+      card.classList.remove('hidden');
+    }
+
+    function clearSelectedMenuDishes() {
+      menuTranslatorState.quantities = {};
+      menuTranslatorState.jpDialogue = '';
+      menuTranslatorState.zhSummary = '';
+      const input = document.getElementById('menuOrderNumbersInput');
+      if (input) input.value = '';
+      const card = document.getElementById('menuOrderDialogueCard');
+      if (card) card.classList.add('hidden');
+      renderTranslatedMenuTable();
+    }
+
+    function copyFullMenuOrderDialogue() {
+      if (!menuTranslatorState.jpDialogue) return;
+      copyTextToClipboard(menuTranslatorState.jpDialogue);
+    }
+
+    // 唸出單一道料理的日文名稱
+    function speakSingleDishJapanese(index) {
+      const item = menuTranslatorState.items[index];
+      if (!item) return;
+      speakJapanesePhrase(item.jpName);
+    }
+
+    // 唸出整句給店員聽的日文點餐對話
+    function speakFullMenuOrderDialogue() {
+      if (!menuTranslatorState.jpDialogue) return;
+      const spokenText = menuTranslatorState.jpDialogue
+        .replace(/・/g, '')
+        .replace(/\n+/g, '、');
+      speakJapanesePhrase(spokenText);
+    }
+
+    // Base64 轉 ArrayBuffer 與 PCM16 轉 WAV 音訊工具（供 Gemini TTS 播放使用）
+    function menuBase64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function menuPcmToWav(pcm16, sampleRate) {
+      const numChannels = 1;
+      const byteRate = sampleRate * numChannels * 2;
+      const blockAlign = numChannels * 2;
+      const dataSize = pcm16.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // 日語語音朗讀主控函數（優先使用 Gemini 自然日語語音並快取，若離線或異常則自動切換瀏覽器日文語音）
+    async function speakJapanesePhrase(jpText) {
+      if (!jpText) return;
+
+      if (menuTranslatorState.currentAudio) {
+        menuTranslatorState.currentAudio.pause();
+        menuTranslatorState.currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      if (menuTranslatorState.ttsAudioCache[jpText]) {
+        const cachedAudio = new Audio(menuTranslatorState.ttsAudioCache[jpText]);
+        menuTranslatorState.currentAudio = cachedAudio;
+        cachedAudio.play().catch(() => {});
+        showToast('🔊 正在播放日文語音...');
+        return;
+      }
+
+      showToast('🔊 準備日文語音中...');
+
+      try {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [
+            {
+              parts: [{ text: `請用自然、有禮貌的標準東京日語唸出以下內容：${jpText}` }]
+            }
+          ],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Kore' }
+              }
+            }
+          },
+          model: 'gemini-2.5-flash-preview-tts'
+        };
+
+        const result = await fetchGeminiWithBackoff(apiUrl, payload, 2);
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType;
+
+        if (audioData && mimeType && mimeType.startsWith('audio/')) {
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const pcmBuffer = menuBase64ToArrayBuffer(audioData);
+          const pcm16 = new Int16Array(pcmBuffer);
+          const wavBlob = menuPcmToWav(pcm16, sampleRate);
+          const audioUrl = URL.createObjectURL(wavBlob);
+
+          menuTranslatorState.ttsAudioCache[jpText] = audioUrl;
+          const audio = new Audio(audioUrl);
+          menuTranslatorState.currentAudio = audio;
+          await audio.play();
+          return;
+        }
+        throw new Error('TTS 音訊格式未回傳');
+      } catch (_err) {
+        if ('speechSynthesis' in window) {
+          const utter = new SpeechSynthesisUtterance(jpText);
+          utter.lang = 'ja-JP';
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('目前裝置不支援語音播放');
+        }
+      }
+    }
+
+    // 整個重置功能：清空所有已上傳照片、辨識表格、已選編號與對話，回到初始上傳畫面（保留畫質偏好設定）
+    function resetMenuTranslator() {
+      if (menuTranslatorState.currentAudio) {
+        menuTranslatorState.currentAudio.pause();
+        menuTranslatorState.currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      Object.values(menuTranslatorState.ttsAudioCache).forEach((url) => {
+        try { URL.revokeObjectURL(url); } catch (_e) {}
+      });
+
+      const preservedMode = menuTranslatorState.qualityMode;
+
+      menuTranslatorState = {
+        pages: [],
+        qualityMode: preservedMode,
+        restaurantNote: '',
+        items: [],
+        quantities: {},
+        jpDialogue: '',
+        zhSummary: '',
+        ttsAudioCache: {},
+        currentAudio: null
+      };
+
+      const fileInput = document.getElementById('menuImageInput');
+      if (fileInput) fileInput.value = '';
+
+      const addMoreInput = document.getElementById('menuAddMoreInput');
+      if (addMoreInput) addMoreInput.value = '';
+
+      const previewGrid = document.getElementById('menuPreviewGrid');
+      if (previewGrid) previewGrid.innerHTML = '';
+
+      updateMenuPagesPreviewUI();
+
+      const loadingBox = document.getElementById('menuLoadingBox');
+      if (loadingBox) loadingBox.classList.add('hidden');
+
+      const errorBox = document.getElementById('menuErrorBox');
+      if (errorBox) errorBox.classList.add('hidden');
+
+      const resultSection = document.getElementById('menuResultSection');
+      if (resultSection) resultSection.classList.add('hidden');
+
+      const orderInput = document.getElementById('menuOrderNumbersInput');
+      if (orderInput) orderInput.value = '';
+
+      const dialogueCard = document.getElementById('menuOrderDialogueCard');
+      if (dialogueCard) dialogueCard.classList.add('hidden');
+
+      showToast('🔄 已重置菜單翻譯，可重新上傳新菜單');
+    }
+    
+    /* ==========================================================================
        七、分頁切換與每日行程渲染引擎
        ========================================================================== */
     function switchTab(tabName) {
@@ -5622,7 +6796,7 @@ function renderTop3CreditCards(rawKeyword) {
       if (tabName === 'creditcard' && typeof initDraggableCollapsedBar === 'function') {
         initDraggableCollapsedBar();
       }
-      const tabs = ['itinerary', 'creditcard', 'expenses', 'weather', 'taxfree'];
+      const tabs = ['itinerary', 'creditcard', 'expenses', 'menu', 'weather', 'taxfree'];
 
       tabs.forEach((t) => {
         const section = document.getElementById(`tab-${t}`);

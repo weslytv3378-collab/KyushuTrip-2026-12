@@ -229,7 +229,7 @@
       </div>
 
       <!-- 六大主分頁導覽標籤（手機可橫向滑動不擠壓、電腦版 6 欄整齊排列） -->
-      <nav class="flex sm:grid sm:grid-cols-7 gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="主要功能分頁">
+      <nav class="flex sm:grid sm:grid-cols-8 gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="主要功能分頁">
         <button
           type="button"
           data-tab="itinerary"
@@ -265,6 +265,15 @@
         >
           <span>🍱</span>
           <span class="whitespace-nowrap">菜單翻譯</span>
+        </button>
+        <button
+          type="button"
+          data-tab="chat"
+          onclick="switchTab('chat')"
+          class="nav-tab-btn shrink-0 min-w-[82px] sm:min-w-0 min-h-[42px] px-2.5 sm:px-1.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-bold tracking-tight transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 bg-woodcard text-inkMuted border border-woodBorder hover:bg-parchment"
+        >
+          <span>💬</span>
+          <span class="whitespace-nowrap">對話翻譯</span>
         </button>
         <button
           type="button"
@@ -867,6 +876,197 @@
               <span>重置全部並上傳新的菜單</span>
             </button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 分頁 1.9：對話翻譯 (Conversation Tab)      -->
+    <!-- ========================================== -->
+    <section id="tab-chat" class="hidden space-y-4">
+      <!-- 1. 標題引言卡 -->
+      <div class="storybook-card p-4 sm:p-6 bg-gradient-to-br from-woodcard via-woodcard to-ginkgoLight/35">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-maple/15 text-maple flex items-center justify-center text-2xl shrink-0 mt-0.5">
+            💬
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-maple/15 text-maple mb-1.5">
+              繁中轉禮貌日文即時翻譯 × 六大情境隨身語音句庫
+            </span>
+            <h2 class="text-base sm:text-xl font-bold text-ink leading-snug">
+              日本旅遊即時對話翻譯＆常用日語語音手冊
+            </h2>
+            <p class="text-xs sm:text-sm text-inkMuted mt-1 leading-relaxed">
+              輸入想表達的繁體中文，立即轉換為通順有禮貌、文義精準的日文並可語音朗讀；下方亦收錄飯店、餐廳、購物、觀光、交通與緊急求助六大情境常用句，點一下就能開口說日文！
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 即時繁體中文 → 禮貌日文翻譯機 -->
+      <div class="storybook-card p-4 sm:p-6 border-2 border-maple/35 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-ink flex items-center gap-1.5">
+            <span>✍️</span> 第一區：輸入繁體中文，即時轉成禮貌日文＋語音
+          </h3>
+          <span class="text-[11px] font-semibold text-moss">
+            共用「菜單翻譯」已設定之本機 AI 金鑰
+          </span>
+        </div>
+
+        <!-- 快捷起手式小膠囊（減少手機打字） -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <span class="text-[11px] font-bold text-inkMuted shrink-0">⚡ 快捷填入：</span>
+          <button type="button" onclick="insertChatQuickPrompt('不好意思，請問現在方便幫我們安排座位嗎？')" class="shrink-0 px-2.5 py-1 rounded-full bg-parchment hover:bg-ginkgoLight/60 border border-woodBorder text-[11px] font-semibold text-ink transition">
+            詢問座位
+          </button>
+          <button type="button" onclick="insertChatQuickPrompt('不好意思，請問這件商品有全新的庫存嗎？')" class="shrink-0 px-2.5 py-1 rounded-full bg-parchment hover:bg-ginkgoLight/60 border border-woodBorder text-[11px] font-semibold text-ink transition">
+            詢問新品庫存
+          </button>
+          <button type="button" onclick="insertChatQuickPrompt('不好意思，方便請您幫我們在這裡拍張合照嗎？')" class="shrink-0 px-2.5 py-1 rounded-full bg-parchment hover:bg-ginkgoLight/60 border border-woodBorder text-[11px] font-semibold text-ink transition">
+            請人拍合照
+          </button>
+          <button type="button" onclick="insertChatQuickPrompt('我們有預約今天的住宿，想先寄放行李，請問方便嗎？')" class="shrink-0 px-2.5 py-1 rounded-full bg-parchment hover:bg-ginkgoLight/60 border border-woodBorder text-[11px] font-semibold text-ink transition">
+            飯店寄放行李
+          </button>
+        </div>
+
+        <!-- 輸入框 -->
+        <div class="space-y-2">
+          <textarea
+            id="chatZhInput"
+            rows="3"
+            onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();translateTraditionalChineseToJapanese();}"
+            placeholder="請輸入想跟日本店員、飯店人員或路人說的繁體中文（例如：不好意思，我們不吃牛肉，請問這道料理有含牛肉嗎？）"
+            class="w-full p-3.5 rounded-2xl bg-parchment/85 border border-woodBorder text-xs sm:text-sm font-medium text-ink placeholder:text-inkMuted/75 focus:outline-none focus:border-maple focus:bg-white transition leading-relaxed"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="clearChatTranslatorInput()"
+              class="px-3.5 py-2 rounded-xl bg-parchment hover:bg-woodBorder/60 border border-woodBorder text-xs font-bold text-inkMuted active:scale-95 transition"
+            >
+              清空輸入
+            </button>
+
+            <button
+              id="chatTranslateBtn"
+              type="button"
+              onclick="translateTraditionalChineseToJapanese()"
+              class="px-5 py-2.5 rounded-xl bg-maple hover:bg-mapleDark text-white text-xs sm:text-sm font-bold active:scale-95 transition shadow-sm flex items-center gap-1.5"
+            >
+              <span>✨</span>
+              <span>翻譯成禮貌日文</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 翻譯載入中提示 -->
+        <div id="chatLoadingBox" class="hidden p-4 rounded-2xl bg-ginkgoLight/45 border border-ginkgo/50 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold text-maple">
+          <span class="inline-block w-5 h-5 border-2 border-maple border-t-transparent rounded-full animate-spin"></span>
+          <span>正在為您轉換為自然有禮貌的日文...</span>
+        </div>
+
+        <!-- 翻譯錯誤提示 -->
+        <div id="chatErrorBox" class="hidden p-3.5 rounded-2xl bg-red-50 border border-maple/40 text-xs text-maple space-y-1.5">
+          <p class="font-bold">⚠️ 翻譯未完成</p>
+          <p id="chatErrorText" class="text-ink leading-relaxed"></p>
+          <button
+            type="button"
+            onclick="switchTab('menu'); toggleMenuApiKeyPanel(true);"
+            class="inline-block mt-1 px-3 py-1 rounded-lg bg-maple text-white text-[11px] font-bold"
+          >
+            前往設定本機 Gemini API 金鑰 →
+          </button>
+        </div>
+
+        <!-- 翻譯結果卡片 -->
+        <div id="chatResultCard" class="hidden rounded-2xl bg-white border-2 border-moss/45 p-4 sm:p-5 space-y-3 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-woodBorder pb-2.5">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-moss text-white">
+              🇯🇵 可直接出示給對方看，或點擊語音唸出
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="speakTranslatedChatJapanese()"
+                class="px-3.5 py-2 rounded-xl bg-maple hover:bg-mapleDark text-white text-xs sm:text-sm font-bold active:scale-95 transition shadow-sm flex items-center gap-1.5"
+              >
+                <span>🔊</span>
+                <span>語音唸出日文</span>
+              </button>
+              <button
+                type="button"
+                onclick="copyTranslatedChatJapanese()"
+                class="px-3 py-2 rounded-xl bg-parchment hover:bg-ginkgoLight/60 border border-woodBorder text-xs font-bold text-ink active:scale-95 transition"
+              >
+                📋 複製
+              </button>
+            </div>
+          </div>
+
+          <!-- 日文翻譯大字主文 -->
+          <div class="p-3.5 sm:p-4 rounded-xl bg-parchment/85 border border-woodBorder space-y-1.5">
+            <div id="chatJapaneseOutput" class="text-base sm:text-xl font-extrabold text-ink leading-relaxed tracking-wide"></div>
+            <div id="chatHiraganaOutput" class="text-xs sm:text-sm font-medium text-maple leading-relaxed"></div>
+            <div id="chatRomajiOutput" class="text-[11px] text-inkMuted italic"></div>
+          </div>
+
+          <!-- 反向核對文義 -->
+          <div class="text-xs text-inkMuted bg-mossLight/55 rounded-xl p-3 leading-relaxed">
+            <span class="font-bold text-moss">✅ 文義核對（日文原意確認）：</span>
+            <span id="chatBackTranslationOutput"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 六大旅遊情境常用日語語音句庫 -->
+      <div class="storybook-card p-4 sm:p-6 space-y-4">
+        <div class="border-b border-woodBorder pb-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-moss text-white mb-1">
+                第二區｜離線可用・免打字一鍵發音
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-ink">
+                🗣️ 六大旅遊情境常用日語語音句庫
+              </h3>
+            </div>
+            <span id="chatPresetCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-parchment border border-woodBorder text-inkMuted">
+              共 40 句實用會話
+            </span>
+          </div>
+
+          <!-- 情境分類膠囊篩選列 -->
+          <div id="chatCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            <!-- 由 JS 動態渲染「全部」＋ 六大情境分類膠囊 -->
+          </div>
+
+          <!-- 句庫關鍵字快搜框 -->
+          <div class="relative pt-0.5">
+            <input
+              id="chatPresetSearchInput"
+              type="text"
+              oninput="handleChatPresetSearch(this.value)"
+              placeholder="🔍 搜尋常用語句關鍵字（如：免稅、寄放行李、結帳、拍合照、停車場、護照...）"
+              class="w-full pl-3.5 pr-9 py-2 rounded-xl bg-parchment border border-woodBorder text-xs sm:text-sm font-medium text-ink placeholder:text-inkMuted/75 focus:outline-none focus:border-moss focus:bg-white transition"
+            />
+            <button
+              id="chatPresetClearBtn"
+              type="button"
+              onclick="clearChatPresetSearch()"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-woodBorder/70 hover:bg-maple hover:text-white text-ink text-xs font-bold flex items-center justify-center transition"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- 常用日語語句卡片容器 -->
+        <div id="chatPresetListContainer" class="space-y-4">
+          <!-- 由 JS 動態渲染各情境分類與附帶語音按鈕之日文句卡 -->
         </div>
       </div>
     </section>
@@ -7708,6 +7908,740 @@ function renderTop3CreditCards(rawKeyword) {
       loadPreTripChecklistState();
       renderPreTripChecklist();
     }
+
+    /* ==========================================================================
+       六之五、「🕒 每日行程日本時間（JST）自動跳轉」與「💬 對話翻譯」引擎
+       ========================================================================== */
+
+    // ---------- A. 每日行程：依日本當地時間（Asia/Tokyo）自動定位並捲動 ----------
+    function getCurrentJapanTimeInfo() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tokyo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+
+      const map = {};
+      parts.forEach((p) => {
+        if (p.type !== 'literal') map[p.type] = p.value;
+      });
+
+      const hourNum = parseInt(map.hour, 10) % 24;
+      const minNum = parseInt(map.minute, 10);
+      const dateStr = `${map.year}/${map.month}/${map.day}`; // 例如 "2026/12/03"
+      const monthDayStr = `${map.month}/${map.day}`;          // 例如 "12/03"
+      const hhmm = `${String(hourNum).padStart(2, '0')}:${String(minNum).padStart(2, '0')}`;
+
+      return {
+        dateStr,
+        monthDayStr,
+        hhmm,
+        totalMinutes: hourNum * 60 + minNum
+      };
+    }
+
+    function parseTimelineRangeMinutes(rawText) {
+      if (!rawText) return null;
+      const cleaned = rawText.trim();
+      // 支援 "07:30 - 08:00"、"14:05–15:50" 或單一時間 "16:50"
+      const match = cleaned.match(/^(\d{1,2}):(\d{2})(?:\s*[-–~～]\s*(\d{1,2}):(\d{2}))?$/);
+      if (!match) return null;
+
+      const startH = parseInt(match[1], 10);
+      const startM = parseInt(match[2], 10);
+      if (startH > 23 || startM > 59) return null;
+      const startMin = startH * 60 + startM;
+
+      let endMin = null;
+      if (match[3] !== undefined && match[4] !== undefined) {
+        const endH = parseInt(match[3], 10);
+        const endM = parseInt(match[4], 10);
+        endMin = endH * 60 + endM;
+        if (endMin < startMin) endMin += 24 * 60; // 跨午夜處理
+      }
+      return { startMin, endMin, label: cleaned };
+    }
+
+    function jumpToCurrentJapanTimeItinerary(autoSwitchDate = true) {
+      const itinerarySection = document.getElementById('tab-itinerary');
+      if (!itinerarySection || itinerarySection.classList.contains('hidden')) return;
+
+      const jst = getCurrentJapanTimeInfo();
+
+      // 1. 若今天日本日期正好在行程期間內（2026/12/01～2026/12/11），自動切換至當天日期按鈕
+      if (autoSwitchDate) {
+        const tripDates = [
+          '2026/12/01', '2026/12/02', '2026/12/03', '2026/12/04',
+          '2026/12/05', '2026/12/06', '2026/12/07', '2026/12/08',
+          '2026/12/09', '2026/12/10', '2026/12/11'
+        ];
+        const matchedDayIdx = tripDates.indexOf(jst.dateStr);
+        if (matchedDayIdx !== -1) {
+          const targetDayNum = matchedDayIdx + 1;
+          const allButtons = Array.from(itinerarySection.querySelectorAll('button'));
+          const dayBtn = allButtons.find((btn) => {
+            const txt = btn.textContent || '';
+            const onclickAttr = btn.getAttribute('onclick') || '';
+            return (
+              onclickAttr.includes(`(${targetDayNum})`) ||
+              new RegExp(`\\bDay\\s*${targetDayNum}\\b`, 'i').test(txt) ||
+              txt.includes(jst.monthDayStr)
+            );
+          });
+
+          if (dayBtn && !dayBtn.classList.contains('bg-maple')) {
+            dayBtn.click();
+            // 等待該日行程卡片渲染完成後再捲動定位
+            setTimeout(() => scrollItineraryToJstMinutes(jst), 90);
+            return;
+          }
+        }
+      }
+
+      scrollItineraryToJstMinutes(jst);
+    }
+
+    function scrollItineraryToJstMinutes(jst) {
+      const itinerarySection = document.getElementById('tab-itinerary');
+      if (!itinerarySection) return;
+
+      // 清除先前殘留的高亮提示
+      itinerarySection.querySelectorAll('.jst-now-highlight').forEach((el) => {
+        el.classList.remove('jst-now-highlight', 'ring-2', 'ring-maple', 'bg-amber-50/90');
+      });
+      itinerarySection.querySelectorAll('.jst-now-badge').forEach((badge) => badge.remove());
+
+      // 掃描當前顯示的每日行程時間軸卡片
+      const cardEntries = [];
+      const seenCards = new Set();
+
+      const candidates = itinerarySection.querySelectorAll('span, div, p');
+      candidates.forEach((el) => {
+        if (el.children.length > 0) return;
+        const parsed = parseTimelineRangeMinutes(el.textContent);
+        if (!parsed) return;
+
+        // 往上尋找該行程時間軸的整張卡片容器
+        const cardEl =
+          el.closest('[id^="d"][id*="-t"]') ||
+          el.closest('.storybook-card') ||
+          el.parentElement?.parentElement;
+
+        if (!cardEl || cardEl === itinerarySection || seenCards.has(cardEl)) return;
+        seenCards.add(cardEl);
+
+        cardEntries.push({
+          cardEl,
+          startMin: parsed.startMin,
+          endMin: parsed.endMin,
+          label: parsed.label
+        });
+      });
+
+      if (cardEntries.length === 0) return;
+
+      // 針對僅標示單一起始時間（例如 "16:50"）的項目，自動推算結束時間為下一項開始時間
+      for (let i = 0; i < cardEntries.length; i++) {
+        if (cardEntries[i].endMin === null) {
+          cardEntries[i].endMin =
+            i + 1 < cardEntries.length
+              ? Math.max(cardEntries[i].startMin + 15, cardEntries[i + 1].startMin)
+              : cardEntries[i].startMin + 60;
+        }
+      }
+
+      const nowMin = jst.totalMinutes;
+
+      // 優先尋找「目前日本時間正在進行中」的行程，其次為「即將開始的下一項」，若已過當日最後一項則停在最後一項
+      let target =
+        cardEntries.find((item) => nowMin >= item.startMin && nowMin < item.endMin) ||
+        cardEntries.find((item) => item.startMin >= nowMin) ||
+        cardEntries[cardEntries.length - 1];
+
+      if (!target || !target.cardEl) return;
+
+      // 加上醒目發光框與「📍 目前日本時間對應行程」小徽章
+      target.cardEl.classList.add('jst-now-highlight', 'ring-2', 'ring-maple', 'bg-amber-50/90', 'transition-all');
+      const badge = document.createElement('div');
+      badge.className = 'jst-now-badge inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-maple text-white mb-1.5 shadow-sm';
+      badge.textContent = `📍 目前日本時間 ${jst.hhmm} 對應行程（${target.label}）`;
+      target.cardEl.insertBefore(badge, target.cardEl.firstChild);
+
+      // 平滑捲動並置中對焦（避開頂部導覽列遮擋）
+      const rect = target.cardEl.getBoundingClientRect();
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const offsetY = Math.max(0, rect.top + scrollTop - 155);
+      window.scrollTo({ top: offsetY, behavior: 'smooth' });
+
+      if (typeof showToast === 'function') {
+        showToast(`🕒 已依日本時間 ${jst.hhmm} 自動定位至「${target.label}」`);
+      }
+    }
+
+    // ---------- B. 對話翻譯（繁中轉禮貌日文）與六大旅遊情境語音句庫 ----------
+    const CHAT_PRESET_CATEGORIES = [
+      { id: 'all', label: '全部情境' },
+      { id: 'hotel', label: '🏨 飯店住宿' },
+      { id: 'dining', label: '🍽️ 餐廳用餐結帳' },
+      { id: 'shopping', label: '🛍️ 購物血拼' },
+      { id: 'sightseeing', label: '⛩️ 觀光與體驗' },
+      { id: 'transport', label: '🚗 交通問路' },
+      { id: 'emergency', label: '🆘 緊急狀況與求助' }
+    ];
+
+    const CHAT_PRESET_PHRASES = [
+      // 1. 🏨 飯店住宿
+      {
+        category: 'hotel',
+        zh: '不好意思，我有預約今天的住宿，想辦理入住手續。',
+        jp: 'すみません、本日予約している者ですが、チェックインをお願いします。',
+        reading: 'すみません、ほんじつ よやくしている ものですが、チェックインを おねがいします。'
+      },
+      {
+        category: 'hotel',
+        zh: '請問在入住前（或退房後）可以先寄放行李嗎？',
+        jp: 'チェックイン前（チェックアウト後）に、荷物を預かっていただけますか？',
+        reading: 'チェックインまえ（チェックアウトご）に、にもつを あずかって いただけますか？'
+      },
+      {
+        category: 'hotel',
+        zh: '我們是開車過來的，請問飯店的停車場在哪裡？',
+        jp: '車で来たのですが、ホテルの駐車場はどこにありますか？',
+        reading: 'くるまで きたのですが、ホテルの ちゅうしゃじょうは どこに ありますか？'
+      },
+      {
+        category: 'hotel',
+        zh: '請問大浴場和貸切溫泉的使用時間是幾點到幾點？需要預約嗎？',
+        jp: '大浴場と貸切風呂の利用時間は何時から何時までですか？予約は必要ですか？',
+        reading: 'だいよくじょうと かしきりぶろの りようじかんは なんじから なんじまでですか？よやくは ひつようですか？'
+      },
+      {
+        category: 'hotel',
+        zh: '請問早餐的用餐時間和地點在哪裡？',
+        jp: '朝食の時間と場所を教えていただけますか？',
+        reading: 'ちょうしょくの じかんと ばしょを おしえて いただけますか？'
+      },
+      {
+        category: 'hotel',
+        zh: '不好意思，可以多給我一條浴巾和一個枕頭嗎？',
+        jp: 'すみません、バスタオルと枕をもう一つずついただけますか？',
+        reading: 'すみません、バスタオルと まくらを もう ひとつずつ いただけますか？'
+      },
+      {
+        category: 'hotel',
+        zh: '我要辦理退房，謝謝你們這幾天的照顧！',
+        jp: 'チェックアウトをお願いします。お世話になりました、ありがとうございます。',
+        reading: 'チェックアウトを おねがいします。おせわに なりました、ありがとうございます。'
+      },
+
+      // 2. 🍽️ 餐廳用餐結帳
+      {
+        category: 'dining',
+        zh: '不好意思，我們有兩位（三位／四位），請問現在有位子嗎？',
+        jp: 'すみません、2名（3名・4名）ですが、今入れますか？',
+        reading: 'すみません、にめい（さんめい・よんめい）ですが、いま はいれますか？'
+      },
+      {
+        category: 'dining',
+        zh: '請問有中文菜單，或是有照片的菜單嗎？',
+        jp: '中国語のメニュー、または写真付きのメニューはありますか？',
+        reading: 'ちゅうごくごの メニュー、または しゃしんつきの メニューは ありますか？'
+      },
+      {
+        category: 'dining',
+        zh: '不好意思，我不吃牛肉（或生食），請問這道菜裡面有加嗎？',
+        jp: 'すみません、牛肉（生もの）が食べられないのですが、この料理に入っていますか？',
+        reading: 'すみません、ぎゅうにく（なまもの）が たべられないのですが、この りょうりに はいっていますか？'
+      },
+      {
+        category: 'dining',
+        zh: '請問店裡最推薦的招牌料理是什麼？',
+        jp: 'このお店の一番おすすめの看板メニューは何ですか？',
+        reading: 'この おみせの いちばん おすすめの かんばんメニューは なんですか？'
+      },
+      {
+        category: 'dining',
+        zh: '不好意思，可以幫我們加點一杯冰水（或熱茶）嗎？',
+        jp: 'すみません、お冷や（温かいお茶）をいただけますか？',
+        reading: 'すみません、おひや（あたたかい おちゃ）を いただけますか？'
+      },
+      {
+        category: 'dining',
+        zh: '不好意思，麻煩幫我們結帳，請問可以刷信用卡嗎？',
+        jp: 'すみません、お会計をお願いします。クレジットカードは使えますか？',
+        reading: 'すみません、おかいけいを おねがいします。クレジットカードは つかえますか？'
+      },
+      {
+        category: 'dining',
+        zh: '不好意思，我們想要分開結帳，請問可以嗎？',
+        jp: 'すみません、別々でお会計をお願いできますか？',
+        reading: 'すみません、べつべつで おかいけいを おねがいできますか？'
+      },
+
+      // 3. 🛍️ 購物血拼
+      {
+        category: 'shopping',
+        zh: '不好意思，請問這家店可以辦理免稅嗎？免稅櫃檯在哪裡？',
+        jp: 'すみません、こちらは免税手続きができますか？免税カウンターはどこですか？',
+        reading: 'すみません、こちらは めんぜい てつづきが できますか？めんぜい カウンターは どこですか？'
+      },
+      {
+        category: 'shopping',
+        zh: '這件商品我想辦理免稅，要直接吃的零食請幫我分開結帳。',
+        jp: 'こちらは免税で、すぐ食べるお菓子は別々にお会計をお願いします。',
+        reading: 'こちらは めんぜいで、すぐ たべる おかしは べつべつに おかいけいを おねがいします。'
+      },
+      {
+        category: 'shopping',
+        zh: '不好意思，請問這件衣服可以試穿嗎？試衣間在哪裡？',
+        jp: 'すみません、これを試着してもいいですか？試着室はどこですか？',
+        reading: 'すみません、これを しちゃくしても いいですか？しちゃくしつは どこですか？'
+      },
+      {
+        category: 'shopping',
+        zh: '請問這個還有其他顏色或大一點（小一點）的尺寸嗎？',
+        jp: 'これの他の色や、もう少し大きい（小さい）サイズはありますか？',
+        reading: 'これの ほかの いろや、もう すこし おおきい（ちいさい）サイズは ありますか？'
+      },
+      {
+        category: 'shopping',
+        zh: '不好意思，請問這個有全新未拆封的庫存嗎？',
+        jp: 'すみません、これの新しい在庫はありますか？',
+        reading: 'すみません、これの あたらしい ざいこは ありますか？'
+      },
+      {
+        category: 'shopping',
+        zh: '請問這裡可以使用 JCB 信用卡或 PayPay 付款嗎？',
+        jp: 'ここではJCBカードやPayPayでの支払いはできますか？',
+        reading: 'ここでは ジェーシービーカードや ペイペイでの しはらいは できますか？'
+      },
+      {
+        category: 'shopping',
+        zh: '請幫我加購一個大購物袋（要送人的，請幫我分開包裝）。',
+        jp: '大きいレジ袋を一つください（プレゼント用なので、別々に包んでいただけますか）。',
+        reading: 'おおきい レジぶくろを ひとつ ください（プレゼントようなので、べつべつに つつんで いただけますか）。'
+      },
+
+      // 4. ⛩️ 觀光與體驗
+      {
+        category: 'sightseeing',
+        zh: '不好意思，方便請您幫我們在這裡拍張合照嗎？按這裡就可以了。',
+        jp: 'すみません、ここで一緒に写真を撮っていただけませんか？ここを押せば撮れます。',
+        reading: 'すみません、ここで いっしょに しゃしんを とって いただけませんか？ここを おせば とれます。'
+      },
+      {
+        category: 'sightseeing',
+        zh: '請問售票處和入口在哪裡？大人兩張票麻煩了。',
+        jp: 'チケット売り場と入口はどこですか？大人2枚お願いします。',
+        reading: 'チケットうりばと いりぐちは どこですか？おとな にまい おねがいします。'
+      },
+      {
+        category: 'sightseeing',
+        zh: '請問回程的末班纜車（或接駁巴士）是幾點開？',
+        jp: '帰りのロープウェイ（シャトルバス）の最終は何時ですか？',
+        reading: 'かえりの ロープウェイ（シャトルバス）の さいしゅうは なんじですか？'
+      },
+      {
+        category: 'sightseeing',
+        zh: '請問這裡面可以拍照或錄影嗎？',
+        jp: 'この中は写真や動画を撮っても大丈夫ですか？',
+        reading: 'この なかは しゃしんや どうがを とっても だいじょうぶですか？'
+      },
+      {
+        category: 'sightseeing',
+        zh: '不好意思，我想要寫御朱印，請問是在這裡受理嗎？',
+        jp: 'すみません、御朱印をいただきたいのですが、こちらで受け付けていますか？',
+        reading: 'すみません、ごしゅいんを いただきたいのですが、こちらで うけつけて いますか？'
+      },
+      {
+        category: 'sightseeing',
+        zh: '請問附近有可以寄放大型行李的投幣式置物櫃嗎？',
+        jp: '近くに大きな荷物が入るコインロッカーはありますか？',
+        reading: 'ちかくに おおきな にもつが はいる コインロッカーは ありますか？'
+      },
+
+      // 5. 🚗 交通問路
+      {
+        category: 'transport',
+        zh: '不好意思，請問去最近的車站（或巴士站）怎麼走？',
+        jp: 'すみません、一番近い駅（バス停）へはどう行けばいいですか？',
+        reading: 'すみません、いちばん ちかい えき（バスてい）へは どう いけば いいですか？'
+      },
+      {
+        category: 'transport',
+        zh: '請問這班電車（或巴士）有停靠這一站嗎？',
+        jp: 'この電車（バス）はこの駅に停まりますか？',
+        reading: 'この でんしゃ（バス）は この えきに とまりますか？'
+      },
+      {
+        category: 'transport',
+        zh: '不好意思，請問這附近有公共洗手間嗎？',
+        jp: 'すみません、この近くにトイレはありますか？',
+        reading: 'すみません、この ちかくに トイレは ありますか？'
+      },
+      {
+        category: 'transport',
+        zh: '我們是自駕旅遊，請問這家店的專用停車場入口在哪裡？',
+        jp: 'レンタカーで来たのですが、専用駐車場の入口はどこですか？',
+        reading: 'レンタカーで きたのですが、せんよう ちゅうしゃじょうの いりぐちは どこですか？'
+      },
+      {
+        category: 'transport',
+        zh: '【加油站】麻煩幫我加滿普通無鉛汽油（Regular 紅色油槍），我要刷卡。',
+        jp: 'レギュラー満タンでお願いします。支払いはクレジットカードで。',
+        reading: 'レギュラー まんたんで おねがいします。しはらいは クレジットカードで。'
+      },
+      {
+        category: 'transport',
+        zh: '【還車】已經加滿油了，這是加油收據，我們要辦理還車手續。',
+        jp: 'ガソリンは満タンにしました。こちらがレシートです。返却手続きをお願いします。',
+        reading: 'ガソリンは まんたんに しました。こちらが レシートです。へんきゃく てつづきを おねがいします。'
+      },
+      {
+        category: 'transport',
+        zh: '請問往這個方向走，大概步行幾分鐘會到？',
+        jp: 'この方向に歩いて行くと、何分くらいで着きますか？',
+        reading: 'この ほうこうに あるいて いくと、なんぷん くらいで つきますか？'
+      },
+
+      // 6. 🆘 緊急狀況與求助
+      {
+        category: 'emergency',
+        zh: '不好意思，請幫幫我！我遇到一點麻煩了。',
+        jp: 'すみません、助けてください！少し困っています。',
+        reading: 'すみません、たすけて ください！すこし こまっています。'
+      },
+      {
+        category: 'emergency',
+        zh: '我不會說日文，可以用翻譯軟體和您溝通嗎？',
+        jp: '日本語が話せないので、翻訳アプリを使ってもいいですか？',
+        reading: 'にほんごが はなせないので、ほんやくアプリを つかっても いいですか？'
+      },
+      {
+        category: 'emergency',
+        zh: '我好像迷路了，請問我們現在在地圖上的哪個位置？',
+        jp: '道に迷ってしまいました。今、地図のどのあたりにいますか？',
+        reading: 'みちに まよって しまいました。いま、ちずの どの あたりに いますか？'
+      },
+      {
+        category: 'emergency',
+        zh: '我的護照（或手機／錢包）不見了，請問最近的派出所（交番）在哪裡？',
+        jp: 'パスポート（スマホ・財布）をなくしました。一番近い交番はどこですか？',
+        reading: 'パスポート（スマホ・さいふ）を なくしました。いちばん ちかい こうばんは どこですか？'
+      },
+      {
+        category: 'emergency',
+        zh: '我身體不太舒服（發燒／肚子痛），請問附近有醫院或藥局嗎？',
+        jp: '体調が悪いです（熱・腹痛があります）。近くに病院か薬局はありますか？',
+        reading: 'たいちょうが わるいです（ねつ・ふくつうが あります）。ちかくに びょういんか やっきょくは ありますか？'
+      },
+      {
+        category: 'emergency',
+        zh: '緊急狀況！請幫忙叫救護車（119）或警察（110）！',
+        jp: '緊急事態です！救急車（119番）か警察（110番）を呼んでください！',
+        reading: 'きんきゅうじたいです！きゅうきゅうしゃ（ひゃくじゅうきゅうばん）か けいさつ（ひゃくとおばん）を よんで ください！'
+      }
+    ];
+
+    let chatTranslatorState = {
+      selectedCategory: 'all',
+      searchKeyword: '',
+      lastJapaneseText: ''
+    };
+
+    function insertChatQuickPrompt(text) {
+      const input = document.getElementById('chatZhInput');
+      if (!input) return;
+      input.value = text;
+      input.focus();
+    }
+
+    function clearChatTranslatorInput() {
+      const input = document.getElementById('chatZhInput');
+      const resultCard = document.getElementById('chatResultCard');
+      const errorBox = document.getElementById('chatErrorBox');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      if (resultCard) resultCard.classList.add('hidden');
+      if (errorBox) errorBox.classList.add('hidden');
+      chatTranslatorState.lastJapaneseText = '';
+    }
+
+    async function translateTraditionalChineseToJapanese() {
+      const input = document.getElementById('chatZhInput');
+      const loadingBox = document.getElementById('chatLoadingBox');
+      const errorBox = document.getElementById('chatErrorBox');
+      const errorText = document.getElementById('chatErrorText');
+      const resultCard = document.getElementById('chatResultCard');
+
+      if (!input) return;
+      const zhText = input.value.trim();
+      if (!zhText) {
+        if (typeof showToast === 'function') showToast('請先輸入要翻譯的繁體中文句子');
+        input.focus();
+        return;
+      }
+
+      const apiKey = typeof getMenuGeminiApiKey === 'function' ? getMenuGeminiApiKey() : '';
+      if (!apiKey) {
+        if (errorText) {
+          errorText.textContent = '尚未設定本機 Gemini API 金鑰，請先前往「🍱 菜單翻譯」上方貼上免費 Google AI Studio 金鑰即可共用！';
+        }
+        if (errorBox) errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (loadingBox) loadingBox.classList.remove('hidden');
+      if (errorBox) errorBox.classList.add('hidden');
+      if (resultCard) resultCard.classList.add('hidden');
+
+      const promptText = [
+        '你是一位精通台灣繁體中文與日本商務及旅遊禮儀的專業隨行口譯官。',
+        '請將以下使用者輸入的「台灣繁體中文」翻譯成「自然、道地、有禮貌（丁寧語 です・ます形）」的日文：',
+        '【核心要求】',
+        '1. 必須100%忠實保留原繁體中文的完整文義、人數、條件與語氣，不可擅自刪減資訊或加油添醋。',
+        '2. 用詞須符合日本當地店員、飯店櫃檯或路人聽起來最自然、禮貌且易懂的說法。',
+        '3. 請回傳 JSON 格式，包含以下 4 個欄位：',
+        '   - japanese：禮貌自然的日文句子（含漢字與假名）。',
+        '   - hiragana：整句日文的平假名讀音（詞與詞之間適度留空白方便閱讀）。',
+        '   - romaji：羅馬拼音輔助發音。',
+        '   - backTranslation：將翻出來的日文直譯回台灣繁體中文，讓使用者確認文義毫無偏差。',
+        '',
+        `【待翻譯的繁體中文】：${zhText}`
+      ].join('\n');
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              japanese: { type: 'STRING' },
+              hiragana: { type: 'STRING' },
+              romaji: { type: 'STRING' },
+              backTranslation: { type: 'STRING' }
+            },
+            required: ['japanese', 'hiragana', 'romaji', 'backTranslation']
+          }
+        }
+      };
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        const result = await fetchGeminiWithBackoff(apiUrl, payload);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('未能取得翻譯結果，請稍後再試。');
+
+        const parsed = JSON.parse(rawJson);
+        chatTranslatorState.lastJapaneseText = parsed.japanese || '';
+
+        const jpOut = document.getElementById('chatJapaneseOutput');
+        const hiraOut = document.getElementById('chatHiraganaOutput');
+        const romajiOut = document.getElementById('chatRomajiOutput');
+        const backOut = document.getElementById('chatBackTranslationOutput');
+
+        if (jpOut) jpOut.textContent = parsed.japanese || '';
+        if (hiraOut) hiraOut.textContent = parsed.hiragana || '';
+        if (romajiOut) romajiOut.textContent = parsed.romaji || '';
+        if (backOut) backOut.textContent = parsed.backTranslation || '';
+
+        if (resultCard) resultCard.classList.remove('hidden');
+        if (typeof showToast === 'function') showToast('✅ 已轉換為禮貌日文！');
+      } catch (err) {
+        if (errorText) errorText.textContent = err.message || '翻譯連線失敗，請確認網路或 API 金鑰狀態。';
+        if (errorBox) errorBox.classList.remove('hidden');
+      } finally {
+        if (loadingBox) loadingBox.classList.add('hidden');
+      }
+    }
+
+    function speakTranslatedChatJapanese() {
+      if (!chatTranslatorState.lastJapaneseText) return;
+      if (typeof speakJapanesePhrase === 'function') {
+        speakJapanesePhrase(chatTranslatorState.lastJapaneseText);
+      }
+    }
+
+    function copyTranslatedChatJapanese() {
+      if (!chatTranslatorState.lastJapaneseText) return;
+      if (typeof copyTextToClipboard === 'function') {
+        copyTextToClipboard(chatTranslatorState.lastJapaneseText);
+      }
+    }
+
+    function selectChatPresetCategory(catId) {
+      chatTranslatorState.selectedCategory = catId;
+      renderChatPresetCategoryBar();
+      renderChatPresetList();
+    }
+
+    function handleChatPresetSearch(val) {
+      chatTranslatorState.searchKeyword = val || '';
+      const clearBtn = document.getElementById('chatPresetClearBtn');
+      if (clearBtn) {
+        if (chatTranslatorState.searchKeyword.trim().length > 0) {
+          clearBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+      }
+      renderChatPresetList();
+    }
+
+    function clearChatPresetSearch() {
+      const input = document.getElementById('chatPresetSearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      handleChatPresetSearch('');
+    }
+
+    function renderChatPresetCategoryBar() {
+      const bar = document.getElementById('chatCategoryFilterBar');
+      if (!bar) return;
+
+      bar.innerHTML = CHAT_PRESET_CATEGORIES.map((cat) => {
+        const isActive = chatTranslatorState.selectedCategory === cat.id;
+        return `
+          <button
+            type="button"
+            onclick="selectChatPresetCategory('${cat.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition active:scale-95 ${
+              isActive
+                ? 'bg-moss text-white border-moss shadow-sm'
+                : 'bg-parchment text-ink border-woodBorder hover:bg-ginkgoLight/60'
+            }"
+          >
+            ${escapeHtml(cat.label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function speakChatPresetByIndex(globalIdx) {
+      const item = CHAT_PRESET_PHRASES[globalIdx];
+      if (!item) return;
+      if (typeof speakJapanesePhrase === 'function') {
+        speakJapanesePhrase(item.jp);
+      }
+    }
+
+    function copyChatPresetByIndex(globalIdx) {
+      const item = CHAT_PRESET_PHRASES[globalIdx];
+      if (!item) return;
+      if (typeof copyTextToClipboard === 'function') {
+        copyTextToClipboard(item.jp);
+      }
+    }
+
+    function renderChatPresetList() {
+      const container = document.getElementById('chatPresetListContainer');
+      const countBadge = document.getElementById('chatPresetCountBadge');
+      if (!container) return;
+
+      const selectedCat = chatTranslatorState.selectedCategory;
+      const kw = chatTranslatorState.searchKeyword.trim().toLowerCase();
+
+      const indexedPhrases = CHAT_PRESET_PHRASES.map((item, idx) => ({ ...item, globalIdx: idx }));
+      const filtered = indexedPhrases.filter((item) => {
+        const matchCat = selectedCat === 'all' || item.category === selectedCat;
+        const matchKw =
+          !kw ||
+          item.zh.toLowerCase().includes(kw) ||
+          item.jp.toLowerCase().includes(kw) ||
+          item.reading.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `顯示 ${filtered.length} / ${CHAT_PRESET_PHRASES.length} 句`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-parchment/75 border border-woodBorder text-center text-xs sm:text-sm text-inkMuted">
+            找不到相符的常用語句，建議清除關鍵字或直接使用上方的「即時繁中轉日文翻譯機」！
+          </div>
+        `;
+        return;
+      }
+
+      // 依情境分類分組渲染
+      const targetCats =
+        selectedCat === 'all'
+          ? CHAT_PRESET_CATEGORIES.filter((c) => c.id !== 'all')
+          : CHAT_PRESET_CATEGORIES.filter((c) => c.id === selectedCat);
+
+      container.innerHTML = targetCats
+        .map((cat) => {
+          const groupItems = filtered.filter((p) => p.category === cat.id);
+          if (groupItems.length === 0) return '';
+
+          const cardsHtml = groupItems
+            .map((item) => {
+              return `
+                <div class="p-3.5 rounded-2xl bg-parchment/80 hover:bg-ginkgoLight/25 border border-woodBorder transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1 flex-1 min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-moss">
+                      🇹🇼 ${escapeHtml(item.zh)}
+                    </div>
+                    <div class="text-sm sm:text-base font-extrabold text-ink leading-snug">
+                      🇯🇵 ${escapeHtml(item.jp)}
+                    </div>
+                    <div class="text-[11px] text-inkMuted leading-relaxed">
+                      ${escapeHtml(item.reading)}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                    <button
+                      type="button"
+                      onclick="speakChatPresetByIndex(${item.globalIdx})"
+                      class="px-3.5 py-2 rounded-xl bg-maple hover:bg-mapleDark text-white text-xs font-bold active:scale-95 transition shadow-sm flex items-center gap-1"
+                    >
+                      <span>🔊</span>
+                      <span>語音唸出</span>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="copyChatPresetByIndex(${item.globalIdx})"
+                      title="複製日文"
+                      class="px-2.5 py-2 rounded-xl bg-white hover:bg-ginkgoLight/60 border border-woodBorder text-xs font-bold text-ink active:scale-95 transition"
+                    >
+                      📋
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <h4 class="text-xs sm:text-sm font-extrabold text-maple">${escapeHtml(cat.label)}</h4>
+                <span class="text-[11px] font-semibold text-inkMuted">${groupItems.length} 句</span>
+              </div>
+              <div class="space-y-2">${cardsHtml}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function initConversationTranslatorTab() {
+      renderChatPresetCategoryBar();
+      renderChatPresetList();
+    }
     
     /* ==========================================================================
        七、分頁切換與每日行程渲染引擎
@@ -7717,7 +8651,7 @@ function renderTop3CreditCards(rawKeyword) {
       if (tabName === 'creditcard' && typeof initDraggableCollapsedBar === 'function') {
         initDraggableCollapsedBar();
       }
-      const tabs = ['itinerary', 'creditcard', 'expenses', 'menu', 'weather', 'taxfree', 'checklist'];
+      const tabs = ['itinerary', 'creditcard', 'expenses', 'menu', 'chat', 'weather', 'taxfree', 'checklist'];
 
       tabs.forEach((t) => {
         const section = document.getElementById(`tab-${t}`);
@@ -7747,6 +8681,9 @@ function renderTop3CreditCards(rawKeyword) {
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'itinerary') {
+        setTimeout(() => jumpToCurrentJapanTimeItinerary(true), 120);
+      }
     }
 
     function selectDay(dayNum) {
@@ -9577,6 +10514,8 @@ function renderTop3CreditCards(rawKeyword) {
       renderCreditCardTable();
       syncMenuApiKeyUI();
       initPreTripChecklist();
+      initConversationTranslatorTab();
+      setTimeout(() => jumpToCurrentJapanTimeItinerary(true), 250);
       renderDaySelectorBar();
       renderSelectedDay();
       fetchLiveExchangeRate(false);
